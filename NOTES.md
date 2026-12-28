@@ -40,6 +40,17 @@ The disc holds eleven PS-X programs, all loaded at 0x80010000, one at a time (ea
 - Of 872 files on both discs, 857 are identical; the differences are the programs and SYSTEM.CNF. Cars, levels, sounds and models are the same.
 - The American game program shares 99.1 % of its code windows with the European English one.
 
+## Engine pin
+
+Stays on kit-common-next 63ee6e9c. On 042dc5e4, `generate` stops in the audit of the static overlays: two functions of the track editor
+programs (0x80045144 and 0x80045230, TEDITE/F/G/I/S.EXE) are emitted with a control transfer in a delay slot, which the audit refuses
+(127,201 entries, these 2 without proof; seen 2026-12-28). The likely change is 91f51ea3 (function ownership settles on every image).
+
+## Language menu
+
+The boot program's flag row starts on the English flag and does not wrap. From English: RIGHT once = Italian, twice = Spanish (more presses stay
+there); French and German are on the left. `FLAGS` in `tools/run/revolt.py` holds the presses; `RV_LANG=F|G|I|S` picks one in a route.
+
 ## Seen (European disc, English, 2026-12-28, Mac mini M6, hidden window, OpenBIOS)
 
 - Power on: legal screen, Acclaim logos, the boot program's language menu, then the game; "No Re-Volt Save Data Present" on a new card.

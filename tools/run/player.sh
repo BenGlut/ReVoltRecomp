@@ -21,7 +21,7 @@ setup)
     LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/probe.png;quit" zsh -lc 'exec ./$0 --disc "$1"' "$EXE" "$CUE" > "$L/probe.log" 2>&1
     size="$("$PY" -c 'import struct,sys; print("%dx%d" % struct.unpack(">II", open(sys.argv[1],"rb").read()[16:24]))' "$L/probe.png")"; echo "window $size"
     case "$size" in                               # Check tools, then Generate & rebuild
-      1100x880) SETUP_CLICKS="323,548 366,766" ;; 1016x812) SETUP_CLICKS="281,514 324,766" ;;
+      1100x880|2200x1760) SETUP_CLICKS="323,548 366,766" ;; 1016x812|2032x1624) SETUP_CLICKS="281,514 324,766" ;;   # a Retina screen: the picture is twice the window
       *) echo "FAILED: no click positions for a window of $size: add them here (see $L/probe.png)"; exit 1 ;;
     esac
   fi
@@ -31,12 +31,16 @@ setup)
   env -i PSX_VSYNC=0 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy HOME="$HOME" USER="$USER" TERM=xterm TMPDIR="$TMPDIR" LNG_TEST_HIDDEN=1 LNG_SCRIPT="$S" CUE="$CUE" EXE="$EXE" \
     zsh -lc 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; echo "python3: $(python3 --version)"; which cmake ninja clang; exec ./$EXE --disc "$CUE"' > "$L/setup.log" 2>&1 & R=$!
   [ -z "$SETUP_CLICKS" ] && { wait $R; R=""; tail -3 "$L/setup.log" | cut -c1-200; exit 0; }
+  idle=0
   for i in $(seq 480); do
     sleep 5; grep -q "game config .*build-release" "$L/setup.log" && break; kill -0 $R 2>/dev/null || break
-    [ "$i" = 36 ] && [ ! -d build-release ] && { echo "nothing is being built after 3 minutes: see $L/setup*.png"; break; }
+    # writing and compiling take as long as they take; a set-up that failed leaves the launcher open with no tool working in the kit
+    if pgrep -f "$K/" > /dev/null; then idle=0; else idle=$((idle+1)); fi
+    [ "$i" -ge 36 ] && [ "$idle" -ge 12 ] && { echo "no tool has worked in the kit for a minute: see $L/setup*.png"; break; }
   done
   sleep 10
-  grep -q "game config .*build-release" "$L/setup.log" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300; exit 1; }
+  grep -q "game config .*build-release" "$L/setup.log" || { echo "FAILED: the game's window did not open"; tail -8 "$L/setup.log" | cut -c1-300
+    find "$K" -name '*.log' -newer "$K/VERSION" -exec sh -c 'echo "-- $1"; tail -25 "$1" | cut -c1-300; cp "$1" "$2"' _ {} "$L" \; ; pkill -f "$K/"; exit 1; }
   echo "built, and the game's window opened by itself: $(( $(date +%s) - T )) s"; head -1 "$L/setup.log"; ls -la build-release/$EXE; du -sh .
   pkill -f "$K/build-release/"; exit 0 ;;
 play)
