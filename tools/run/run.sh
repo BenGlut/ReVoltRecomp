@@ -9,15 +9,7 @@ source "$(dirname "$0")/env.sh"; DIR="$1"; SCRIPT="$2"; shift 2; rm -rf logs/sho
 export PSX_VSYNC=0 PSX_X_INPUT_INJECT_FULL=1 SDL_AUDIO_DRIVER=dummy SDL_AUDIODRIVER=dummy PSX_DEBUG_SERVER=1 PSX_INTERNAL_RESOLUTION=native PSX_SUPERSAMPLE=1.0 PSX_AA_MODE=off
 listening() { lsof -nP -iTCP:4471 -sTCP:LISTEN >/dev/null 2>&1; }
 listening && { echo "port 4471 is in use"; exit 1; }
-# GAME_HD=<pack folder made by tools/assets/revolt_hdpack.py>: with the option "HD Texture Packs" on and this pack, as links; the option file is put back at the end.
-MODS="$DIR/mods"; PACK="$MODS/texture-packs/SLES-01973"
-hd_off() { [ -n "${GAME_HD:-}" ] || return 0; rm -f "$PACK/Hashes.ini" "$PACK/revolt-texture-replacements"; mv -f "$MODS/state.toml.before" "$MODS/state.toml"; }
-if [ -n "${GAME_HD:-}" ]; then
-  GAME_HD="$(cd "$GAME_HD" && pwd)"; [ -f "$GAME_HD/Hashes.ini" ] && [ ! -e "$PACK/Hashes.ini" ] || { echo "no pack in $GAME_HD, or one is there already"; exit 1; }
-  mkdir -p "$PACK/replacements"; [ -f "$MODS/state.toml" ] || echo 'format_version = 2' > "$MODS/state.toml"; cp "$MODS/state.toml" "$MODS/state.toml.before"; ln -s "$GAME_HD/Hashes.ini" "$GAME_HD/revolt-texture-replacements" "$PACK/"
-  printf '\n[[package]]\nid = "psx.enhancement.hd-textures"\n\n[[feature]]\npackage_id = "psx.enhancement.hd-textures"\nid = "hd-textures"\nenabled = true\n' >> "$MODS/state.toml"
-fi
-CUE="$(ls ISO/*.cue | head -1)"; G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }; hd_off' EXIT
+CUE="$(ls ISO/*.cue | head -1)"; G=""; trap '[ -n "$G" ] && { kill $G 2>/dev/null; wait $G 2>/dev/null; }' EXIT
 start() {                                   # 0 = the game runs and its debug server listens
   echo "window: $1"
   ( cd "$DIR" && exec ./Re_Volt --no-launcher "$1" --game game.toml --disc "$W/$CUE" --memcard-dir "$W/saves-test" --debug-port 4471 ) > logs/game.log 2>&1 &
