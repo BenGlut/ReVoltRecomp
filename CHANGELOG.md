@@ -8,7 +8,6 @@ First version: Re-Volt, European disc (SLES-01973), as a program of its own buil
 
 - The game in its five languages, each with its own program, with the music of the disc.
 - The free OpenBIOS is in the kit: no BIOS file to look for.
-- Another pressing of the European disc with the same game program is accepted by the setup.
 
 ## 0.0.1 - not released
 

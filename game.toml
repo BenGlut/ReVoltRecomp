@@ -17,8 +17,6 @@ out_dir = "disc"
 bin_name = "Re-Volt (Europe) (En,Fr,De,Es,It) (Track 1).bin"
 cue_name = "Re-Volt (Europe) (En,Fr,De,Es,It).cue"
 boot_exe = "SLES_019.73"
-# another pressing of the disc with the same game program is accepted
-known_boot_sha256 = ["278b273263b71a36f9ea10940a9f75fe2d2d27e870efa30c56e45103f39ea623"]
 known_sizes = [49048608]
 known_md5 = [
   "75e292f0c9d814415a8c87758df662fa",

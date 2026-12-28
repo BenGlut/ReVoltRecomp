@@ -40,6 +40,12 @@ The disc holds eleven PS-X programs, all loaded at 0x80010000, one at a time (ea
 - Of 872 files on both discs, 857 are identical; the differences are the programs and SYSTEM.CNF. Cars, levels, sounds and models are the same.
 - The American game program shares 99.1 % of its code windows with the European English one.
 
+## One pressing accepted
+
+`known_boot_sha256` (another pressing with the same boot program) is left out: the ahead-of-time list names our disc only, and on
+63ee6e9c another pressing would be set up without that code (`listed_boot_program` came later). Put it back with an engine that has
+it (rule C77); its value: 278b273263b71a36f9ea10940a9f75fe2d2d27e870efa30c56e45103f39ea623.
+
 ## Engine pin
 
 Stays on kit-common-next 63ee6e9c. On 042dc5e4, `generate` stops in the audit of the static overlays: two functions of the track editor
