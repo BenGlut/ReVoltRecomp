@@ -49,7 +49,7 @@ programs (0x80045144 and 0x80045230, TEDITE/F/G/I/S.EXE) are emitted with a cont
 ## Language menu
 
 The boot program's flag row starts on the English flag and does not wrap. From English: RIGHT once = Italian, twice = Spanish (more presses stay
-there); French and German are on the left. `FLAGS` in `tools/run/revolt.py` holds the presses; `RV_LANG=F|G|I|S` picks one in a route.
+there); LEFT once = German, twice = French. `FLAGS` in `tools/run/revolt.py` holds the presses; `RV_LANG=F|G|I|S` picks one in a route.
 
 ## Seen (European disc, English, 2026-12-28, Mac mini M6, hidden window, OpenBIOS)
 
@@ -61,11 +61,29 @@ there); French and German are on the left. `FLAGS` in `tools/run/revolt.py` hold
   Load Settings: 3 again (`tools/run/save_job.sh`). Card entry `BESLES-01973RV-Sx`.
 - Menus of the English program: `tools/run/revolt.py` (C44: each language has its own addresses).
 
+## Proofs of 0.1.0 (from the macOS kit of 74d87f3d, Mac mini M6, 2026-12-28)
+
+`tools/run/gate_job.sh <kit.zip> [step]...` plays the kit as a new player and `tools/run/route_film.py` takes the film (`work/film`).
+
+- Set-up by the launcher's buttons: the game opens by itself after 246 s.
+- 20 minutes of single races, each restarted from the pause menu (Start, Restart Race, then Yes: "Really Restart?" stands on No): 4 races,
+  49.65 to 49.86 VBlanks a second, no sound gap, music counted (`cd_in`), no unknown dispatch, 259 MB at most. The computer's sound
+  device was open with the volume at 0.
+- Save: written, then loaded after a restart. French, German, Italian, Spanish: menus and the start of a race.
+- At 4x (measure build): one race at 49.68 to 49.75 VBlanks a second, no sound gap, about 870 MB.
+- Sound of the film: -22 dBFS RMS with the game's Music Volume at its 50; music track 2 of the disc: -13.6 dBFS.
+
+## Traps of the routes
+
+- The car of the computer moves once while the track loads: a green light is three moves in a row over the ground.
+- The player's car handed to the game's driver ignores the pad: hand it back before pressing Start after a race.
+- Options, View Credits, does not come back with Triangle.
+
 ## To be seen
 
 - Players and multitap: the game's texts speak of split screen and "Multiplayer" (greyed with one pad); `game.toml` sets a multitap on port 1 as a guess.
 - New pictures a second and the step of the game.
-- The other four languages, the track editor, championship, time trial, stunt arena; the American disc.
+- Races to the end in the other four languages, the track editor, championship, time trial, stunt arena; the American disc.
 
 ## Commands
 

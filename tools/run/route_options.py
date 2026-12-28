@@ -10,7 +10,7 @@ to_main_menu()
 for _ in range(3): press('DOWN', after=30)
 reach('options', lambda: menu() == OPTIONS, keys='CROSS', limit=30)
 look('options')
-for item in range(5):
+for item in range(3):                                   # the fourth line, View Credits, does not come back with Triangle
     for _ in range(item): press('DOWN', after=30)
     press('CROSS'); look(f'option-{item}')
     reach('options', lambda: menu() == OPTIONS, keys='TRIANGLE', limit=40, patience=100)

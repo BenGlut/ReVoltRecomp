@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """route_soak.py <minutes>: single races one after another for <minutes>, at the game's own speed, the player's car handed to the game's own
-driver at each green light (test only). Every ten seconds: VBlanks a second, what the sound device read, sound gaps, memory of the game. At the
+driver at each green light (test only), then restarted with Start, Restart Race. Every ten seconds: VBlanks a second, what the sound device read, sound gaps, memory of the game. At the
 end: the figures. Fails on a sound gap, a slow ten seconds, unknown code, or a game that stops answering."""
 import os, struct, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -8,7 +8,7 @@ from revolt import *
 
 SIZE, POS, TYPE, CONTROL = 0x12F0, 0x3D0, 0x8, 0x14
 END = time.time() + 60 * float(sys.argv[1] if len(sys.argv) > 1 else 30)
-pid = subprocess.check_output(['lsof', '-t', '-iTCP:4471', '-sTCP:LISTEN'], text=True).split()[0]
+pid = subprocess.check_output(['lsof', '-t', f"-iTCP:{os.environ.get('PORT', 4471)}", '-sTCP:LISTEN'], text=True).split()[0]
 def pos(k): return struct.unpack('<3i', ram(CARS + k * SIZE + POS, 12))
 def far(a, b): return int(sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5 / 65536)
 def memory(): return int(subprocess.check_output(['ps', '-o', 'rss=', '-p', pid], text=True)) // 1024
@@ -26,15 +26,17 @@ def measure(n=500):
     last = now
 
 to_main_menu()
-races = 0
+races, grid = 0, None
+to_race()
 while time.time() < END:
-    to_race()
     end = time.time() + 120
     while time.time() < end:                                 # the green light: the first computer car moves
         a = pos(1); frames(25)
         if menu() == 0 and 1 < far(a, pos(1)) < 2000: break
     else: fail('the race never started')
     frames(100)
+    grid = grid or pos(0)                                    # where the player's car starts a race
+    own = u8(CARS + CONTROL), u8(CARS + TYPE)
     call('write_ram', addr=hex(CARS + CONTROL), val='0x2'); call('write_ram', addr=hex(CARS + TYPE), val='0x3')
     where, n = pos(0), 0
     while time.time() < END:
@@ -42,8 +44,14 @@ while time.time() < END:
         r = rows[-1]; say(f'race {races + 1}: {r[0]:.2f} VBlanks/s, gaps {r[1]}, device read {r[2]}, {r[3]} MB, car moved {d}')
         if (n > 15 and d < 10) or n > 70: break
     races += 1; shot(f'soak-results-{races}')
+    call('write_ram', addr=hex(CARS + CONTROL), val=hex(own[0])); call('write_ram', addr=hex(CARS + TYPE), val=hex(own[1]))   # the pad is the player's again
     if time.time() >= END: break
-    reach('main', lambda: menu() == MAIN, keys='CROSS TRIANGLE CROSS', limit=200, patience=250)
+    press('START', after=100); press('DOWN', after=40); press('CROSS', after=80)        # the pause menu's second line: Restart Race
+    press('LEFT', after=40); shot(f'restart-{races}'); press('CROSS', after=50)          # "Really Restart?" stands on No
+    for again in range(40):                                  # until the car is back on the grid
+        frames(50)
+        if far(grid, pos(0)) < 30: break
+    else: fail('the race never started again')
 rates = [r[0] for r in rows[1:]]
 print(f'SOAK: {len(rows) * 10 // 60} min of play, {races} races, VBlanks/s {min(rates):.2f} to {max(rates):.2f}, sound gaps {sum(r[1] for r in rows)}, '
       f'device read {sum(r[2] for r in rows)} frames, memory {rows[1][3]} to {rows[-1][3]} MB')
