@@ -1,0 +1,39 @@
+{
+  "schema": "psxrecomp AOT methods v1",
+  "game_id": "SLES-01973",
+  "_comment": [
+    "The boot program SLES_019.73 is the language menu. It loads one game program per language (GAMEx.EXE) over itself at 0x80010000,",
+    "and the game loads that language's track editor (TEDITx.EXE) the same way, which loads the game back.",
+    "The CD/ directory of the disc holds byte-identical copies of the eleven programs; the game loads the ones at the root."
+  ],
+  "disc_hashes": {
+    "sha256": "e3481eb95a69a208222b98650a7ae7a80d3487d0c4453899d4704031bbf7ff34"
+  },
+  "images": [
+    {
+      "method": "psx_exe",
+      "files": [
+        "GAMEE.EXE",
+        "GAMEF.EXE",
+        "GAMEG.EXE",
+        "GAMEI.EXE",
+        "GAMES.EXE",
+        "TEDITE.EXE",
+        "TEDITF.EXE",
+        "TEDITG.EXE",
+        "TEDITI.EXE",
+        "TEDITS.EXE"
+      ]
+    }
+  ],
+  "expected_records": 10,
+  "static_output": "generated/overlays_static.c",
+  "generic_exclude_files": [
+    {
+      "files": [
+        "CD/LOADER.EXE"
+      ],
+      "reason": "byte-identical copy of the boot program SLES_019.73, which is translated as the main program"
+    }
+  ]
+}

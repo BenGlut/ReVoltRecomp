@@ -37,6 +37,8 @@ strict = true
 window_title = "Re-Volt Recompiled"
 memcard_dir = "saves"
 overlay_cache = true
+# The boot program is a language menu: it loads the game (and the game its track editor) over itself at 0x80010000 (NOTES.md).
+overlay_region_floor = "0x10000"
 
 [video]
 renderer = "opengl"
