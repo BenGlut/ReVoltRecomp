@@ -14,7 +14,7 @@ ADDRESSES = {
     'S': dict(MENU=0x800a32e0, MAIN=0x8009bcc0, SELECT_RACE=0x8009bec0, MODE=0x8009bdec, NAME=0x8009c044, CAR=0x8009c094, TRACK=0x8009c134, SUMMARY=0x8009c258, OPTIONS=0x8009c2a8, GAMESET=0x8009c37c, LOADSAVE=0x800a4244, CONFIRM=0x8009cbbc, CARS=0x800b89d0),
 }
 LANG = os.environ.get('RV_LANG', 'E')
-FLAGS = 'EFGSI'                                      # the order of the flags, RIGHT moving on from the English one
+FLAGS = dict(E=0, I=1, S=2, F=-1, G=-2)              # presses from the English flag: RIGHT when positive, LEFT when negative; the row does not wrap
 globals().update(ADDRESSES[LANG])
 
 def menu(): return u32(MENU)
@@ -27,7 +27,7 @@ def to_main_menu():
     """Power on -> the language in the language menu -> "no save data" -> main menu."""
     for p in (1, 2): put(p)
     frames(1100)
-    for _ in range(FLAGS.index(LANG)): press('RIGHT', after=60)
+    for _ in range(abs(FLAGS[LANG])): press('RIGHT' if FLAGS[LANG] > 0 else 'LEFT', after=60)
     shot('language'); press('START')
     frames(900)                                                              # the game program is loading: no picture is shown
     reach('main-menu', lambda: menu() == MAIN, keys='CROSS', limit=120, patience=200)

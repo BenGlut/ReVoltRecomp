@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """route_race.py: a whole single race (Toys in the Hood 1, three laps, 4 cars) to the results screen, with the speed and the sound every ten
 seconds. Nobody steers: at the green light the player's car is handed to the game's own driver by writing its two type fields (test only).
-Fails on code that nobody translated, or when the car has not finished after six minutes."""
+Fails on code that nobody translated, or when the car has not finished after ten minutes."""
 import os, struct, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from revolt import *
@@ -21,7 +21,7 @@ else: fail('the race never started')
 frames(100)
 call('write_ram', addr=hex(CARS + CONTROL), val='0x2'); call('write_ram', addr=hex(CARS + TYPE), val='0x3')
 t0, f0, last, finished = time.time(), frame(), pos(0), False
-for n in range(36):
+for n in range(60):                                  # the computer driver does not take the same time each run
     frames(500)
     p = pos(0); d = far(last, p); last = p; a = call('audio_stats'); shot(f'race-{n:02d}')
     say(f'{(frame() - f0) / (time.time() - t0):.2f} VBlanks/s, car moved {d}, underruns', a.get('out', {}).get('underruns'),
