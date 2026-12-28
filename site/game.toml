@@ -36,6 +36,15 @@ macos = "played"
 windows = "not tested"
 linux = "not tested"
 
+[hd]
+method = "none"
+switch = ""
+command = ""
+ai_pass = false
+time = ""
+size = ""
+needs = []
+
 [[adds]]
 id = "computer"
 text = "A program of its own, not an emulator, with the music read from your own disc"
