@@ -6,7 +6,7 @@ import os, struct, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from revolt import *
 
-CARS, SIZE, POS = 0x800B86B0, 0x12F0, 0x3D0          # car structures; position: three words, 16.16 (English program)
+SIZE, POS = 0x12F0, 0x3D0                            # car structures (CARS, per language); position: three words, 16.16
 TYPE, CONTROL = 0x8, 0x14                            # player type 1 = local, 3 = CPU; control type 1 = pad, 2 = CPU
 def pos(k): return struct.unpack('<3i', ram(CARS + k * SIZE + POS, 12))
 def far(a, b): return int(sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5 / 65536)

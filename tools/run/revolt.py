@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
-"""revolt.py: what this game's routes share. Addresses are those of GAMEE.EXE, the English program of the European disc (rule C44: the other
-languages have their own). MENU holds the address of the menu shown; the values were read from memory dumps of each screen (tools/run/explore.py)."""
+"""revolt.py: what this game's routes share. Each language of the European disc is a program of its own with its own addresses (rule C44):
+RV_LANG = E (default), F, G, S or I picks the table and the flag in the boot program's language menu. The English values were read from memory
+dumps of each screen; the other four come from tools/run/addresses.py. MENU holds the address of the menu shown."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from steps import *
 
-MENU = 0x800A32B0
-MAIN, SELECT_RACE, MODE, NAME, CAR, TRACK, SUMMARY = (0x8009BC90, 0x8009BE90, 0x8009BDBC, 0x8009C014, 0x8009C064, 0x8009C104, 0x8009C228)
+ADDRESSES = {
+    'E': dict(MENU=0x800a32b0, MAIN=0x8009bc90, SELECT_RACE=0x8009be90, MODE=0x8009bdbc, NAME=0x8009c014, CAR=0x8009c064, TRACK=0x8009c104, SUMMARY=0x8009c228, OPTIONS=0x8009c278, GAMESET=0x8009c34c, LOADSAVE=0x800a4214, CONFIRM=0x8009cb8c, CARS=0x800b86b0),
+    'F': dict(MENU=0x800a32e0, MAIN=0x8009bcc0, SELECT_RACE=0x8009bec0, MODE=0x8009bdec, NAME=0x8009c044, CAR=0x8009c094, TRACK=0x8009c134, SUMMARY=0x8009c258, OPTIONS=0x8009c2a8, GAMESET=0x8009c37c, LOADSAVE=0x800a4244, CONFIRM=0x8009cbbc, CARS=0x800b8910),
+    'G': dict(MENU=0x800a33c0, MAIN=0x8009bda0, SELECT_RACE=0x8009bfa0, MODE=0x8009becc, NAME=0x8009c124, CAR=0x8009c174, TRACK=0x8009c214, SUMMARY=0x8009c338, OPTIONS=0x8009c388, GAMESET=0x8009c45c, LOADSAVE=0x800a4324, CONFIRM=0x8009cc9c, CARS=0x800b8b40),
+    'I': dict(MENU=0x800a32e0, MAIN=0x8009bcc0, SELECT_RACE=0x8009bec0, MODE=0x8009bdec, NAME=0x8009c044, CAR=0x8009c094, TRACK=0x8009c134, SUMMARY=0x8009c258, OPTIONS=0x8009c2a8, GAMESET=0x8009c37c, LOADSAVE=0x800a4244, CONFIRM=0x8009cbbc, CARS=0x800b8a20),
+    'S': dict(MENU=0x800a32e0, MAIN=0x8009bcc0, SELECT_RACE=0x8009bec0, MODE=0x8009bdec, NAME=0x8009c044, CAR=0x8009c094, TRACK=0x8009c134, SUMMARY=0x8009c258, OPTIONS=0x8009c2a8, GAMESET=0x8009c37c, LOADSAVE=0x800a4244, CONFIRM=0x8009cbbc, CARS=0x800b89d0),
+}
+LANG = os.environ.get('RV_LANG', 'E')
+FLAGS = 'EFGSI'                                      # the order of the flags, RIGHT moving on from the English one
+globals().update(ADDRESSES[LANG])
 
 def menu(): return u32(MENU)
 def dump(name):
@@ -15,9 +24,11 @@ def dump(name):
         f.write(b''.join(ram(0x80000000 + a, 0x1000) for a in range(0, 0x200000, 0x1000)))
 
 def to_main_menu():
-    """Power on -> English in the language menu -> "no save data" -> main menu."""
+    """Power on -> the language in the language menu -> "no save data" -> main menu."""
     for p in (1, 2): put(p)
-    frames(1100); shot('language'); press('START')
+    frames(1100)
+    for _ in range(FLAGS.index(LANG)): press('RIGHT', after=60)
+    shot('language'); press('START')
     frames(900)                                                              # the game program is loading: no picture is shown
     reach('main-menu', lambda: menu() == MAIN, keys='CROSS', limit=120, patience=200)
 

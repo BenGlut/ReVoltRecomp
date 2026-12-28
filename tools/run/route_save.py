@@ -6,7 +6,6 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from revolt import *
 
-OPTIONS, LOADSAVE, CONFIRM = 0x8009C278, 0x800A4214, 0x8009CB8C
 def look(name, wait=150): frames(wait); shot(name); say(name, 'menu', hex(menu()))
 def downs(n):
     for _ in range(n): press('DOWN', after=30)
