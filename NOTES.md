@@ -40,11 +40,21 @@ The disc holds eleven PS-X programs, all loaded at 0x80010000, one at a time (ea
 - Of 872 files on both discs, 857 are identical; the differences are the programs and SYSTEM.CNF. Cars, levels, sounds and models are the same.
 - The American game program shares 99.1 % of its code windows with the European English one.
 
-## To be seen in the running game
+## Seen (European disc, English, 2026-12-28, Mac mini M6, hidden window, OpenBIOS)
 
-- Players and multitap: the game's texts speak of split screen and "Multiplayer"; `game.toml` sets a multitap on port 1 as a guess.
-- CD music: two audio tracks.
-- New pictures a second, the step of the game, and the video standard with OpenBIOS.
+- Power on: legal screen, Acclaim logos, the boot program's language menu, then the game; "No Re-Volt Save Data Present" on a new card.
+- Single race, Toys in the Hood 1, 4 cars, 3 laps, to the results screen (`tools/run/route_race.py`): 49.73 to 49.75 VBlanks a second (PAL), no sound
+  underrun, 26 instructions run by the interpreter in the whole run, no unknown dispatch. CD music and effects both heard in the engine's counters
+  (`audio_stats`: cd_in and spu_out). The player's car was driven by the game's own driver (written in memory), nobody steered.
+- Save: Number of Cars 4 to 3, Load / Save, Save Settings; new start of the game: 3 is shown (the game loads its settings at start); set to 2 by hand,
+  Load Settings: 3 again (`tools/run/save_job.sh`). Card entry `BESLES-01973RV-Sx`.
+- Menus of the English program: `tools/run/revolt.py` (C44: each language has its own addresses).
+
+## To be seen
+
+- Players and multitap: the game's texts speak of split screen and "Multiplayer" (greyed with one pad); `game.toml` sets a multitap on port 1 as a guess.
+- New pictures a second and the step of the game.
+- The other four languages, the track editor, championship, time trial, stunt arena; the American disc.
 
 ## Commands
 
@@ -52,5 +62,7 @@ Every compile and every run goes through the queue (`shared/pool.py` of the note
 read from `ISO/`, which git ignores.
 
 ```bash
-tools/run/first_job.sh   # generate, build, first look: the job that is queued
+tools/run/generate.sh && tools/run/build.sh                      # a build job (pool.py kind build)
+tools/run/run.sh build-release tools/run/route_race.py          # a whole race
+tools/run/save_job.sh                                            # save, restart, load
 ```
