@@ -1,0 +1,44 @@
+schema = 1
+id = "re-volt"
+name = "Re-Volt Recompiled"
+original = "Re-Volt"
+year = 1999
+serial = "SLES-01973"
+region = "Europe (PAL)"
+languages = ["en", "fr", "de", "es", "it"]
+summary = "Re-Volt, from your own disc."
+saves = "saves` / `build-release/saves"
+after_build = ["Confirm BIOS and Disc", "PLAY"]
+
+[image]
+cue = 1
+bin = 3
+chd = false
+note = ""
+
+[exe]
+macos = "Re_Volt"
+windows = "Re_Volt.exe"
+linux = "Re_Volt"
+
+[tools]
+macos = ["xcode-select --install", "brew install cmake ninja python"]
+windows = []
+linux = ["cmake", "ninja", "python3 (3.11 or newer)", "gcc/g++ or clang"]
+
+[build]
+time = ""
+memory = ""
+measured_on = ""
+
+[systems]
+macos = "not tested"
+windows = "not tested"
+linux = "not tested"
+
+[[status]]
+area = "The whole game"
+state = "Not tested yet"
+
+[[known_issues]]
+text = "Not built or played yet."

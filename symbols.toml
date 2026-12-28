@@ -1,0 +1,8 @@
+# Re-Volt: symbol map (psxrecomp/docs/SYMBOLS.md).
+
+[[func]]
+pc = 0x800A7FD0
+name = "BootEntry"
+emit = false
+status = "guessed"
+note = "SYSTEM.CNF / EXE entry PC (probe seed)"

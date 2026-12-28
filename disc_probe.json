@@ -1,0 +1,29 @@
+{
+  "cue_path": "ISO/Re-Volt (Europe) (En,Fr,De,Es,It).cue",
+  "cue_name": "Re-Volt (Europe) (En,Fr,De,Es,It).cue",
+  "bin_name": "Re-Volt (Europe) (En,Fr,De,Es,It) (Track 1).bin",
+  "track_count": 3,
+  "data_track_size": 49048608,
+  "data_track_md5": "75e292f0c9d814415a8c87758df662fa",
+  "data_track_sha1": "db087cca280830e1dea30ad705a274da8811e418",
+  "data_track_crc32": "42bd7f26",
+  "boot_exe": "SLES_019.73",
+  "serial": "SLES-01973",
+  "serial_exe": "SLES_019.73",
+  "volume_id": "RE_VOLT",
+  "display_name": "Re-Volt",
+  "load_address": "0x80010000",
+  "entry_pc": "0x800A7FD0",
+  "text_size": "0x000AB000",
+  "stack_base": "0x801FFFF0",
+  "require_cue": true,
+  "required_disc_fp": "b6d084fe5114246471a1f3d9b2790e2a60110964de78c9c13a5e3eac55e2164b",
+  "boot_exe_sha256": "278b273263b71a36f9ea10940a9f75fe2d2d27e870efa30c56e45103f39ea623",
+  "seed_count": 130,
+  "warnings": [],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "seeds are first-pass boot-EXE JAL targets (+ entry); expect to grow as overlays / runtime paths are discovered.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}

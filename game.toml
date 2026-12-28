@@ -1,0 +1,57 @@
+# Made by psxrecomp's probe_disc.py from the owner's disc (shared/new_port.py). What the study finds is added by hand, with its reason.
+
+[game]
+name = "Re-Volt"
+id = "SLES-01973"
+players = 4
+exe = "disc/SLES_019.73"
+disc = "disc/game.cue"  # placeholder; the launcher stores the player's own disc in user settings
+load_address = "0x80010000"
+entry_pc = "0x800A7FD0"
+text_size = "0x000AB000"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Re-Volt (Europe) (En,Fr,De,Es,It) (Track 1).bin"
+cue_name = "Re-Volt (Europe) (En,Fr,De,Es,It).cue"
+boot_exe = "SLES_019.73"
+known_sizes = [49048608]
+known_md5 = [
+  "75e292f0c9d814415a8c87758df662fa",
+]
+known_sha1 = [
+  "db087cca280830e1dea30ad705a274da8811e418",
+]
+known_crc32 = [
+  "42bd7f26",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+
+[runtime]
+window_title = "Re-Volt Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+# Players 3 and more sit on a multitap. Port 1 is a guess until it is read in the game's code (NOTES.md). See MAX_PLAYERS in CMakeLists.txt.
+multitap = true
+multitap_port = 1
+multitap_analog = false
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 3
+required_disc_fp = "b6d084fe5114246471a1f3d9b2790e2a60110964de78c9c13a5e3eac55e2164b"
