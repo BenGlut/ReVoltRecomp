@@ -47,7 +47,10 @@ while time.time() < END:
 rates = [r[0] for r in rows[1:]]
 print(f'SOAK: {len(rows) * 10 // 60} min of play, {races} races, VBlanks/s {min(rates):.2f} to {max(rates):.2f}, sound gaps {sum(r[1] for r in rows)}, '
       f'device read {sum(r[2] for r in rows)} frames, memory {rows[1][3]} to {rows[-1][3]} MB')
+a = call('audio_stats')
+print('sound taps: ' + ', '.join(f"{t['name']} {t['audible']} audible frames of {t['frames']}, peak {t['peak']}" for t in a['taps']))
 report()
+if not a['taps'][1]['audible']: fail('no music from the disc was heard')
 if min(rates) < 49.0: fail('a slow ten seconds')
 if sum(r[1] for r in rows): fail('a sound gap')
 print('SOAK OK')
