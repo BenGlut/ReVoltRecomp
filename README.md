@@ -25,7 +25,7 @@
   <img src="docs/readme/hero.webp" alt="A radio-controlled car races along a street, past a parked red car" width="560">
 </p>
 
-<p align="center"><sub>Recorded from this port, played by a script, at four times the resolution of the console, 25 of its 50 pictures a second.</sub></p>
+<p align="center"><sub>Recorded from this port, played by a script, at four times the resolution of the console, shown at 25 pictures a second.</sub></p>
 
 <div align="center">
 
@@ -79,7 +79,7 @@
 | | | |
 |---|---|---|
 | <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Races** | Single races on the first track (Toys in the Hood 1), played to the results. The other tracks and modes are not tested yet |
-| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The 50 pictures a second of the European disc, measured during 20 minutes of races |
+| <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The full speed of the European disc (50 Hz), measured during 20 minutes of races. The game itself draws 30 to 37 new pictures a second in a race |
 | <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | Music and effects of the disc; no gap in the 20 minutes |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | Settings saved, then loaded after a restart |
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English raced to the results; French, German, Italian and Spanish through the menus to the start of a race |

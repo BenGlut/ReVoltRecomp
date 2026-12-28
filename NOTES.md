@@ -88,7 +88,8 @@ there); LEFT once = German, twice = French. `FLAGS` in `tools/run/revolt.py` hol
 ## To be seen
 
 - Players and multitap: the game's texts speak of split screen and "Multiplayer" (greyed with one pad); `game.toml` sets a multitap on port 1 as a guess.
-- New pictures a second and the step of the game.
+- New pictures a second, counted in the film of the race (30 s at 4x): 30 to 37 of the 50, at an uneven step: the game draws as fast as it can.
+  To be seen: whether a faster console processor in the port gives 50, with the race at the same speed.
 - Races to the end in the other four languages, the track editor, championship, time trial, stunt arena; the American disc.
 
 ## Commands
