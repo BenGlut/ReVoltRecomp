@@ -79,6 +79,19 @@ there); LEFT once = German, twice = French. `FLAGS` in `tools/run/revolt.py` hol
 - At 4x (measure build): one race at 49.68 to 49.75 VBlanks a second, no sound gap, about 870 MB.
 - Sound of the film: -22 dBFS RMS with the game's Music Volume at its 50; music track 2 of the disc: -13.6 dBFS.
 
+## A faster console processor: 50 pictures, but a faster race (2026-12-29)
+
+`tools/run/speed_job.sh` (`PSX_GUEST_CYCLE_SCALE`, four runs, the first 30 s of a race stepped VBlank by VBlank):
+
+| Console processor | New pictures a second | Ground covered by the three cars in 30 s |
+|---|---|---|
+| 1 (the console) | 31.3 and 31.2 | 2547-2700 |
+| 2 | 50.0 (one a VBlank, 1500 of 1500) | 3294-3867 |
+
+At 2 the race clock runs about 1.5 times faster than real time (5:41.88 on the screen for about 228 s of VBlanks); at 1 they agree. So the
+game advances its race by a step that does not follow faster pictures: the setting changes the race and **stays off**. Not studied: whether
+the step has a lower limit of about 1/33 s that a mod could bring to 1/50.
+
 ## Traps of the routes
 
 - The car of the computer moves once while the track loads: a green light is three moves in a row over the ground.
@@ -89,7 +102,6 @@ there); LEFT once = German, twice = French. `FLAGS` in `tools/run/revolt.py` hol
 
 - Players and multitap: the game's texts speak of split screen and "Multiplayer" (greyed with one pad); `game.toml` sets a multitap on port 1 as a guess.
 - New pictures a second, counted in the film of the race (30 s at 4x): 30 to 37 of the 50, at an uneven step: the game draws as fast as it can.
-  To be seen: whether a faster console processor in the port gives 50, with the race at the same speed.
 - Races to the end in the other four languages, the track editor, championship, time trial, stunt arena; the American disc.
 
 ## Commands
