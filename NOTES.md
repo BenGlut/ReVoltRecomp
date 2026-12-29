@@ -104,6 +104,8 @@ the step has a lower limit of about 1/33 s that a mod could bring to 1/50.
   draws black specks around the letters.
 - The game composes one interface page itself: `INGAME2` with 64 rows of the level's `EXTRA` at row 128, those tiles keeping the level's palettes.
 - Wide screens (legal, title, `AKLM*`) are sent as two halves of 128 x 256; the second pass sees them whole.
+- The language menu is a page of 256 x 256, 256 colours, inside `LOADER.EXE` at `0x6ca0`, palette at `0x16ca0`, sent as it is. The legal,
+  logo and "Loading" pictures of the same program are not read.
 - Not read: `CD/LEVELS/FRON/TEXTURE.BIN` (256 x 512, 256 colours: the car cards; not found in video memory on the screens looked at) and the
   track editor's `CD/TEDIT/TEXTURES.TPG` with `PALETTES.CLT`.
 - Track table in `GAMEE.EXE` at `0x8009dd10`, 13 records of `0x30`, lock state at `+0x24`. The track chosen in the menus is at `0x801046a0`,

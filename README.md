@@ -101,8 +101,8 @@ The kit holds no artwork: the game makes its pictures 4 times larger **from your
 This is DualPass HD: a first pass rounds the outlines, then an AI (Real-ESRGAN, on your graphics card) smooths the result. Without a
 suitable graphics card, or with the second pass turned off, you get the first pass alone. The renderer must be OpenGL.
 
-It covers the cars, the tracks, the menus, the letters and the counters. The car cards of the front menu and the pages of the track editor
-keep their original pictures.
+It covers the flags of the language menu, the cars, the tracks, the menus, the letters and the counters. The car cards of the front menu,
+the pages of the track editor and the screens shown while the game starts (legal notices, logos, "Loading") keep their original pictures.
 
 ## Play in four steps
 
