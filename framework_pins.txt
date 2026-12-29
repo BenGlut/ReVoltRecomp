@@ -1,4 +1,4 @@
-psxrecomp=bf795045 (bf795045d0530a3dae122ed9e283d5d335afa09f) BenGlut/psxrecomp hd-gpu-reset-keeps = kit-common-next 63ee6e9c + 1 commit: HD textures stay tracked across a GPU reset (Re-Volt resets the GPU before each menu and race).
+psxrecomp=c0a9650d (c0a9650db6707796e18490455c8fb82b1dc5c64f) BenGlut/psxrecomp kit-common-next-4: the common engine; it holds the repair of HD textures across a GPU reset (e5c4b86c).
 recomp-ui=c40e9d5 (c40e9d59d172b690ccc05fec3c3f59acc91ba279) BenGlut/recomp-ui micro-machines-v3-kit = upstream 298a4c5 + 1 commit
 recomp-net=c28e239 (c28e2391e2f2cb639c08b2ff24bb030248b8cd4f)
 retcomm-rbengine=28a2a47 (28a2a472986a7d692d0378a22e756b0936413507)
