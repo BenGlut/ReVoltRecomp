@@ -20,7 +20,7 @@ import os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 from psxfile import Disc
-VERSION = 6      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 7      # raise it when the pictures change: the launcher then makes the pack again
 
 
 def track1(source):
@@ -81,7 +81,9 @@ def read(source, only, say):
         raise ValueError('this disc has no Re-Volt picture')
     arts, known, sheets = [], {}, {}
     def drawing(w, h, px, colours, index=False):
-        """its number: two places that hold the same texels in the same colours share one drawing"""
+        """its number: two places that hold the same texels in the same colours share one drawing. index: 16-colour tiles, one picture for any
+        palette. A black 0x8000 in the first entry of a palette is the see-through colour: the game puts 0 there (read in video memory)"""
+        if index: colours = tuple(0 if i % 16 == 0 and c == 0x8000 else c for i, c in enumerate(colours))
         key = w, h, px, colours
         if key not in known:
             known[key] = len(arts)
