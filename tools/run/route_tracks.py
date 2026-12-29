@@ -6,14 +6,15 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from revolt import *
 
-SELECTED = 0x80111dfc                          # the track the race will load
+CHOSEN = 0x801046a0                            # the track chosen in the menus
+SELECTED = 0x80111dfc                          # the track the race loads: the game copies CHOSEN there when it starts
 n = int(os.environ.get('RV_TRACK', 0))
 to_main_menu()
 for screen, value, key in (('select-race', SELECT_RACE, 'CROSS'), ('mode', MODE, 'CROSS'), ('name', NAME, 'CROSS'), ('car', CAR, 'CROSS START'),
                            ('track', TRACK, 'CROSS')):
     reach(screen, lambda: menu() == value, keys=key, limit=60, patience=150)
 reach('summary', lambda: menu() == SUMMARY, keys='CROSS', limit=60, patience=150)
-call('write_ram', addr=hex(SELECTED), val=hex(n)); frames(60)
+call('write_ram', addr=hex(CHOSEN), val=hex(n)); frames(60)
 call('screenshot_hires', path=f'{OUT}/track-{n:02d}-menu.png')
 press('CROSS'); frames(1000)
 if u32(SELECTED) != n: fail('the selected track did not stay')
