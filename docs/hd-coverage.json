@@ -1,6 +1,6 @@
 {
  "version": "0.2.0",
- "where": "measure build, macOS (Mac mini M6), OpenGL 4x, both passes; the 13 tracks with pack version 6 (later versions changed pixels and added the language page, not which track textures match)",
+ "where": "measure build, macOS (Mac mini M6), OpenGL 4x, both passes, pack version 10; the 13 tracks counted with version 6 (later versions changed pixels and added the language page and the car cards, not which track textures match)",
  "scenes": {
   "start (language menu) en": [
    400,
@@ -23,40 +23,40 @@
    600
   ],
   "menus en": [
-   100760,
+   101090,
    101090
   ],
   "menus fr": [
-   99360,
-   99684
+   101530,
+   101530
   ],
   "menus de": [
-   102520,
+   102850,
    102850
   ],
   "menus it": [
-   100116,
+   100440,
    100440
   ],
   "menus es": [
-   101844,
+   102168,
    102168
   ],
   "car selection": [
-   65956,
+   66592,
    66592
   ],
   "track selection": [
-   83552,
-   83552
+   84131,
+   84131
   ],
   "race start": [
-   67000,
-   67000
+   65602,
+   65602
   ],
   "race": [
-   69992,
-   69992
+   69983,
+   69983
   ],
   "race Toys in the Hood 1": [
    121389,
@@ -119,12 +119,12 @@
  },
  "left_out": [
   "start screen, one draw of three: the folds drawn over the flag are made by the game as it runs, not a picture of the disc",
-  "menus and car selection, under 1 %: the car cards of CD/LEVELS/FRON/TEXTURE.BIN (not found in video memory as they are on the disc)",
   "the track editor pages CD/TEDIT/TEXTURES.TPG with PALETTES.CLT (the editor is not tested)",
+  "CD/LEVELS/FRON/TEXTURE.BIN: not seen in video memory on the screens looked at",
   "the legal, logo and Loading screens of LOADER.EXE (not counted in \"original\")"
  ],
  "passes": {
-  "both": 196,
+  "both": 220,
   "first_only": 0,
   "original": 10,
   "why": ""
