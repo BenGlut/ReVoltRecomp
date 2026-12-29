@@ -10,6 +10,7 @@ for n in 0 1 2 3 4 5 6 7 8 9 10 11 12; do
   rm -rf logs/shots
   RV_TRACK=$n GAME_HD="$pack" IR=4x tools/run/run.sh build-measure tools/run/route_tracks.py > "logs/hd-tracks/$n.log" 2>&1 || { rc=1; tail -3 "logs/hd-tracks/$n.log"; }
   cp logs/shots/track-*.png logs/hd-tracks/ 2>/dev/null
+  for f in logs/shots/*failed.png; do [ -f "$f" ] && cp "$f" "logs/hd-tracks/$n-failed.png"; done
   grep -E "track $n: applied" "logs/hd-tracks/$n.log"
 done
 for l in E F G I S; do
