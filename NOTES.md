@@ -48,7 +48,9 @@ it (rule C77); its value: 278b273263b71a36f9ea10940a9f75fe2d2d27e870efa30c56e451
 
 ## Engine pin
 
-Stays on kit-common-next 63ee6e9c. On 042dc5e4, `generate` stops in the audit of the static overlays: two functions of the track editor
+kit-common-next 63ee6e9c plus one commit, bf795045 on BenGlut/psxrecomp `hd-gpu-reset-keeps`: the engine forgot every tracked upload at
+each GPU reset (GP1 00h), which this game does before each menu and race, so an HD pack drew about 5 % of the pictures. A reset leaves
+video memory as it was. Every game on this engine has the same code (fe48cbcd too). Stays on the kit-common-next 63ee6e9c base. On 042dc5e4, `generate` stops in the audit of the static overlays: two functions of the track editor
 programs (0x80045144 and 0x80045230, TEDITE/F/G/I/S.EXE) are emitted with a control transfer in a delay slot, which the audit refuses
 (127,201 entries, these 2 without proof; seen 2026-12-28). The likely change is 91f51ea3 (function ownership settles on every image).
 
