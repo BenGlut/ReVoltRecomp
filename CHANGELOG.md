@@ -6,6 +6,7 @@ Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the p
 
 - **HD textures, made on your computer from your own disc** (DualPass HD): pictures 4 times larger, off by default. Launcher, Mods,
   "HD Textures (from your disc)". OpenGL only.
+- The console's dithering is off: at higher resolutions its large dot pattern hid the textures. The launcher's settings can turn it on.
 - An update unpacked over an older folder now asks for **Generate & rebuild**; saves and settings stay.
 
 ## 0.1.0 - 2026-12-28

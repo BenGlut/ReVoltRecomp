@@ -94,6 +94,11 @@ At 2 the race clock runs about 1.5 times faster than real time (5:41.88 on the s
 game advances its race by a step that does not follow faster pictures: the setting changes the race and **stays off**. Not studied: whether
 the step has a lower limit of about 1/33 s that a mod could bring to 1/50.
 
+## Dithering
+
+`[video] dithering = "off"`: the three modes were compared with HD textures at 4x (car screen, Toys in the Hood 1, Ghost Town 1). "on" lays a
+large dot pattern over every gradient and texture, "fine" a small one; "off" shows none and no colour bands were seen.
+
 ## HD textures
 
 `tools/assets/revolt_hdpack.py` (on the shared `dualpass.py`), run by the mod `revolt.hd-textures`; engine pin above. Read in the game:
