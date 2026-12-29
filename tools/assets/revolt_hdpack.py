@@ -20,7 +20,7 @@ import os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 from psxfile import Disc
-VERSION = 1      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
 BLOCK = 32       # texels: the grain of the palette choice
 
 
@@ -56,6 +56,37 @@ def calm(px, w, h, palettes):
     return bytes(out)
 
 
+def pieces(name, data, pal):
+    """The pictures the game sends as 256 colours, or only in part: (words wide, rows, the bytes sent, their 256 or 16 colours).
+    Seen in the running game (NOTES.md): the TV screen, the car boxes, the card pictures, the environment map, the loading screens."""
+    base, colours = name.rsplit('/', 1)[-1][:-4], struct.unpack(f'<{len(pal) // 2}H', pal)
+    def cut(x, y, wide, rows, stride): return b''.join(data[(y + r) * stride + x:(y + r) * stride + x + wide] for r in range(rows))
+    if base == 'ENV': yield 128, 128, data, colours
+    elif base == 'TSCREEN':                                                   # sixteen frames of 160 x 128, each with its palette
+        for i in range(len(data) // 20480): yield 80, 128, data[i * 20480:(i + 1) * 20480], colours[i * 256:(i + 1) * 256]
+    elif base == 'CARBOX':                                                    # a sheet 256 wide: boxes of 64 x 128
+        rows = len(data) // 256
+        for y in sorted({*range(0, rows - 127, 128), rows - 128}):
+            for x in range(0, 256, 64): yield 32, 128, cut(x, y, 64, 128, 256), colours
+    elif base == 'CARDFRON':                                                  # 16 colours, sent 32 rows at a time
+        for y in range(0, len(data) // 128, 32): yield 64, 32, data[y * 128:(y + 32) * 128], colours
+    elif base in ('LOADGAME', 'TITLE'): yield 128, 256, data, colours
+    elif base in ('AKLM', 'AKLMLON', 'LEGAL'):                                # 512 x 256: whole, and as its two halves
+        yield 256, 256, data, colours
+        for x in (0, 256): yield 128, 256, cut(x, 0, 256, 256, 512), colours
+
+
+def as_sent(name, colours):
+    """The palette as the disc holds it, and as the game sends it where it changes it first (compared in video memory, NOTES.md): a car's
+    opaque black goes see-through, the first colour of the environment map goes opaque, the first one of a TV frame becomes the darkest red."""
+    yield colours
+    if '/CARS/' in name: changed = tuple(0 if c == 0x8000 else c for c in colours)
+    elif name.endswith('/ENV.BIN') and colours[0] == 0: changed = (0x8000,) + colours[1:]
+    elif name.endswith('/TSCREEN.BIN') and colours[0] == 0x8000: changed = (1,) + colours[1:]
+    else: return
+    if changed != colours: yield changed
+
+
 def read(source, only, say):
     disc = Disc(track1(source))
     files = {f[0]: (f[1], f[2]) for f in disc.files() if f[3] == 'form1'}
@@ -67,6 +98,19 @@ def read(source, only, say):
         data = disc.read(*files[name])
         pal = disc.read(*files[name[:-4] + '.PAL'])
         base = name.rsplit('/', 1)[-1][:-4]
+        for words, h, sent, colours in ((w, h, sent, c) for w, h, sent, first in pieces(name, data, pal) for c in as_sent(name, first)):
+            index = base == 'CARDFRON'                            # 16 colours, several palettes: one picture follows them
+            w, px = (words * 4, bytes((byte >> shift) & 15 for byte in sent for shift in (0, 4))) if index else (words * 2, sent)
+            key = w, h, px, colours
+            if key not in known:
+                known[key] = len(arts)
+                palettes = [colours[i:i + 16] for i in range(0, 256, 16)]
+                arts.append(d.Art(w, h, calm(px, w, h, palettes), colours, follow=16) if index else d.Art(w, h, px, colours))
+            sheet, place = sheets.setdefault(zlib.crc32(sent), dict(w=words, h=h, data=sent, put={})), {(0, 0, w, h): known[key]}
+            if index: sheet['index'] = (0, place)
+            else: sheet['put'][1, colours] = place
+        if base in ('CARDFRON', 'ENV'):                          # sent one way only: the same bytes cannot stand for two shapes
+            continue
         if len(pal) != 512:
             continue                                                  # not one of the two kinds below; left as on the disc
         colours = struct.unpack('<256H', pal)
@@ -78,20 +122,21 @@ def read(source, only, say):
             px = bytes((byte >> shift) & 15 for byte in data for shift in (0, 4))
         else:
             continue
-        key = w, h, px, colours
-        if key not in known:
-            known[key] = len(arts)
+        for colours in (as_sent(name, colours) if mode == 1 else (colours,)):
+            key = w, h, px, colours
+            if key not in known:
+                known[key] = len(arts)
+                if mode == 1:
+                    arts.append(d.Art(w, h, px, colours))
+                else:
+                    palettes = [colours[i:i + 16] for i in range(0, 256, 16)]
+                    arts.append(d.Art(w, h, calm(px, w, h, palettes), colours, follow=16))
+            sheet = sheets.setdefault(zlib.crc32(data), dict(w=words, h=h, data=data, put={}))
+            place = {(0, 0, w, h): known[key]}
             if mode == 1:
-                arts.append(d.Art(w, h, px, colours))
+                sheet['put'][1, colours] = place
             else:
-                palettes = [colours[i:i + 16] for i in range(0, 256, 16)]
-                arts.append(d.Art(w, h, calm(px, w, h, palettes), colours, follow=16))
-        sheet = sheets.setdefault(zlib.crc32(data), dict(w=words, h=h, data=data, put={}))
-        place = {(0, 0, w, h): known[key]}
-        if mode == 1:
-            sheet['put'][1, colours] = place
-        else:
-            sheet['index'] = (0, place)
+                sheet['index'] = (0, place)
     say(0, f'{len(arts)} pictures on the disc')
     return arts, sheets
 
