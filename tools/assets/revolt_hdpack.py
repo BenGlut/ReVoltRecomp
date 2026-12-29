@@ -147,15 +147,52 @@ def read(source, only, say):
                  for y in range(0, 208, 52) for x in range(0, 256, 64)}
         block = sheet[:65536]
         sheets.setdefault(zlib.crc32(block), dict(w=128, h=256, data=block, put={}))['put'][1, colours] = place
-    # The language menu: one page of 256 x 256 in 256 colours inside the boot program, its palette behind it (European disc, read in video
-    # memory). The flags and the line under the English one are drawn apart, so that they do not run into each other.
+    # The boot program's own pictures (read in video memory on the European disc; the American program holds the same bytes, 0x1f8 lower).
+    # The language menu: one page of 256 x 256 in 256 colours, its palette behind it. The flags and the line under the English one are
+    # drawn apart, so that they do not run into each other.
     boot = files.get('CD/LOADER.EXE')
     if boot and boot[1] == 702464 and (not only or any(o in 'CD/LOADER.EXE' for o in only.split(','))):
         program = disc.read(*boot)
+        low = next((n for n in (0, 0x1f8) if zlib.crc32(program[0x6ca0 - n:0x16ca0 - n]) == 0xee636799), None)     # where the menu's page is
+    else: low = None
+    if low is not None:
+        program = bytes(low) + program                                    # the European offsets then serve both
         data, colours = program[0x6ca0:0x16ca0], struct.unpack_from('<256H', program, 0x16ca0)
         place = {(x, y, w, h): drawing(w, h, b''.join(data[r * 256 + x:r * 256 + x + w] for r in range(y, y + h)), colours)
                  for x, y, w, h in ((0, 0, 160, 94), (0, 94, 256, 34), (0, 128, 128, 64), (128, 128, 128, 64), (0, 192, 128, 64), (128, 192, 128, 64))}
         sheets.setdefault(zlib.crc32(data), dict(w=128, h=256, data=data, put={}))['put'][1, colours] = place
+        # The start pages of the same program (seen in video memory): the warning as two halves of 256 x 184, each with its palette after
+        # it in the bytes that are sent along, and three logo screens of 512 x 256, each sent whole, its palette after it.
+        for at in (0x16ea0, 0x228a0):
+            sent, colours = program[at:at + 65536], struct.unpack_from('<256H', program, at + 256 * 184)
+            sheets.setdefault(zlib.crc32(sent), dict(w=128, h=256, data=sent, put={}))['put'][1, colours] = {(0, 0, 256, 184): drawing(256, 184, sent[:256 * 184], colours)}
+        for at in (0x2e2a0, 0x4e4a0, 0x6e6a0):
+            sent, colours = program[at:at + 131072], struct.unpack_from('<256H', program, at + 131072)
+            place = {}
+            for x, beside in ((0, 256), (256, 255)):                          # pass 2 goes on over the joint of the two halves
+                n = drawing(256, 256, b''.join(sent[r * 512 + x:r * 512 + x + 256] for r in range(256)), colours)
+                lines = [[colours[sent[r * 512 + (beside + k if not x else beside - k)]] for r in range(256)] for k in range(d.REACH)]
+                arts[n].around = (lines, None, None, None) if x else (None, lines, None, None)
+                place[x, 0, 256, 256] = n
+            sheets.setdefault(zlib.crc32(sent), dict(w=256, h=256, data=sent, put={}))['put'][1, colours] = place
+        # "Loading" in five languages, 128 x 160: grey letters, sent with a palette the program fades, so one picture follows every palette.
+        sent = program[0x8e8a0:0x8e8a0 + 20480]
+        arts.append(d.Art(128, 160, sent, struct.unpack_from('<256H', program, 0x938a0), follow=1))
+        sheets.setdefault(zlib.crc32(sent), dict(w=64, h=160, data=sent, put={}))['index'] = (1, {(0, 0, 128, 160): len(arts) - 1})
+    # The track editor's pages: seven of 16 colours and behind them one picture of 256 x 256 in 256 colours, with the last row of
+    # palettes. Page n is drawn with palettes of row n, one over its whole width, not one a tile as in the tracks (read in the game's
+    # draws): the first of the row guides both passes, and the picture follows the others.
+    pages, rows = files.get('CD/TEDIT/TEXTURES.TPG'), files.get('CD/TEDIT/PALETTES.CLT')
+    if pages and rows and pages[1] == 294912 and rows[1] == 4096 and (not only or any(o in 'CD/TEDIT/TEXTURES.TPG' for o in only.split(','))):
+        data, colours = disc.read(*pages), struct.unpack('<2048H', disc.read(*rows))
+        for n in range(7):
+            sent = data[n * 32768:(n + 1) * 32768]
+            first = tuple(0 if i == 0 and c == 0x8000 else c for i, c in enumerate(colours[n * 256:n * 256 + 16]))     # see drawing()
+            arts.append(d.Art(256, 256, four_bits(sent), first, follow=1))
+            sheets.setdefault(zlib.crc32(sent), dict(w=64, h=256, data=sent, put={}))['index'] = (0, {(0, 0, 256, 256): len(arts) - 1})
+        sent = data[7 * 32768:]
+        place = {(0, 0, 256, 256): drawing(256, 256, sent, colours[7 * 256:])}
+        sheets.setdefault(zlib.crc32(sent), dict(w=128, h=256, data=sent, put={}))['put'][1, colours[7 * 256:]] = place
     say(0, f'{len(arts)} pictures on the disc')
     return arts, sheets
 

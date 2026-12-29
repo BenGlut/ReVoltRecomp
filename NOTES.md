@@ -118,12 +118,17 @@ Read in the game:
   draws black specks around the letters.
 - The game composes one interface page itself: `INGAME2` with 64 rows of the level's `EXTRA` at row 128, those tiles keeping the level's palettes.
 - Wide screens (legal, title, `AKLM*`) are sent as two halves of 128 x 256; the second pass sees them whole.
-- The language menu is a page of 256 x 256, 256 colours, inside `LOADER.EXE` at `0x6ca0`, palette at `0x16ca0`, sent as it is. The legal,
-  logo and "Loading" pictures of the same program are not read.
+- The language menu is a page of 256 x 256, 256 colours, inside `LOADER.EXE` at `0x6ca0`, palette at `0x16ca0`, sent as it is. After it: the legal
+  halves at `0x16ea0` and `0x228a0` (256 x 184, palette at +256*184), three logos at `0x2e2a0`, `0x4e4a0` and `0x6e6a0` (512 x 256, 256
+  colours, sent as two halves) and the "Loading" strip at `0x8e8a0` (128 x 160, palette at `0x938a0`). The US program holds the same bytes
+  `0x1f8` lower.
 - The car cards are `CD/LEVELS/FRON/CARBOX.BIN`, a sheet 256 wide of 64 x 52 cards, four a row. When the car screen first shows, its top
   256 rows are sent in one block; going through the cars sends one card at a time.
-- Not read: `CD/LEVELS/FRON/TEXTURE.BIN` (256 x 512, 256 colours; not seen in video memory) and the
-  track editor's `CD/TEDIT/TEXTURES.TPG` with `PALETTES.CLT`.
+- The track editor: `CD/TEDIT/TEXTURES.TPG` is seven pages of 256 x 256, 16 colours, then one of 256 colours; `PALETTES.CLT` is eight rows
+  of 256. Page n is drawn with the palettes of row n, one over the whole width (not one a tile, as in the tracks), the last picture with row
+  7: read in the game's draws (`gpu_frame_dump`, `route_editor.py`) after a palette taken by quarter gave a black logo and grey letters.
+  Same two files on both discs. In the menu the entry asks "Track Editor ?" with No chosen: left, then cross.
+- Not read: `CD/LEVELS/FRON/TEXTURE.BIN` (256 x 512, 256 colours; not seen in video memory).
 - Track table in `GAMEE.EXE` at `0x8009dd10`, 13 records of `0x30`, lock state at `+0x24`. The track chosen in the menus is at `0x801046a0`,
   copied to `0x80111dfc` when the race starts: the test route writes the first to open a locked track.
 
