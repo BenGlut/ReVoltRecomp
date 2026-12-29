@@ -87,12 +87,8 @@
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
 This is a **first version**. A script played it on macOS (Apple Silicon), with the player's car driven by the game's own computer driver;
-<<<<<<< HEAD
-no person has played it yet, and a real controller is not tested. Tell us how far you get:
-=======
 no person has played it yet, and a real controller is not tested. Windows is not tested. On Linux: installed from the kit on a
-fresh Ubuntu 24.04 (x86-64) with the packages below; the game starts. Speed, sound and a graphics card were not tested there. HD textures are planned for 0.2.0. Tell us how far you get:
->>>>>>> origin/main
+fresh Ubuntu 24.04 (x86-64) with the packages below; the game starts. Speed, sound and a graphics card were not tested there. Tell us how far you get:
 [open an issue](https://github.com/BenGlut/ReVoltRecomp/issues) with your system and the place in the game.
 
 ## HD textures
