@@ -27,6 +27,9 @@ hd)
   PLAY_SCRIPT="wait:120;view:mods;wait:90;mod-select:${MOD:-1};wait:90;click:$2;wait:600;shot:$PWD/$L/hd-making.png;wait-ready;wait:90;shot:$PWD/$L/hd-ready.png;play" \
     "$P" - "$K" play hd; c=$?; keep hd
   head -5 "$K"/build-release/mods/texture-packs/SLES-01973-dualpass/Hashes.ini; [ $c = 0 ] || exit 1
-  GAME_AUDIO=coreaudio "$P" - "$K" play soak 5; c=$?; keep soak; exit $c ;;
+  exec "$0" soak ;;
+soak)     # the dummy sound device (rule C46: on a mini driven from afar the real one reads nothing), at the game's own volume
+  rm -rf logs/player; [ -f "$K/build-release/settings.toml" ] && sed -i '' '/^volume = 0$/d' "$K/build-release/settings.toml"
+  "$P" - "$K" play soak 5; c=$?; keep soak; exit $c ;;
 *) sed -n 2,6p "$0"; exit 2 ;;
 esac

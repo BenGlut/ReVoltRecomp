@@ -28,6 +28,7 @@ def measure(n=500):
 to_main_menu()
 races, grid = 0, None
 to_race()
+read0, t0 = call('audio_stats')['taps'][-1]['frames'], time.time()     # rule C46: a gap count says nothing unless the device read the sound
 while time.time() < END:
     end = time.time() + 120
     while time.time() < end:                                 # the green light: the first computer car moves
@@ -56,6 +57,8 @@ rates = [r[0] for r in rows[1:]]
 print(f'SOAK: {len(rows) * 10 // 60} min of play, {races} races, VBlanks/s {min(rates):.2f} to {max(rates):.2f}, sound gaps {sum(r[1] for r in rows)}, '
       f'device read {sum(r[2] for r in rows)} frames, memory {rows[1][3]} to {rows[-1][3]} MB')
 a = call('audio_stats')
+out = a.get('out', {})
+print(f"sound device: read {(a['taps'][-1]['frames'] - read0) / 44100:.0f} s of sound in {time.time() - t0:.0f} s, active {out.get('active')}, mode {out.get('mode')}, underruns {out.get('underruns')}")
 print('sound taps: ' + ', '.join(f"{t['name']} {t['audible']} audible frames of {t['frames']}, peak {t['peak']}" for t in a['taps']))
 report()
 if not a['taps'][1]['audible']: fail('no music from the disc was heard')
