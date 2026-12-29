@@ -83,6 +83,7 @@
 | <img src="docs/readme/i-speed.svg" width="24" height="24" alt=""> | **Speed** | The full speed of the European disc (50 Hz), measured during 20 minutes of races. The game itself draws 30 to 37 new pictures a second in a race |
 | <img src="docs/readme/i-start.svg" width="24" height="24" alt=""> | **Sound** | Music and effects of the disc; no gap in the 20 minutes |
 | <img src="docs/readme/i-adds.svg" width="24" height="24" alt=""> | **Memory card** | Settings saved, then loaded after a restart |
+| <img src="docs/readme/i-played.svg" width="24" height="24" alt=""> | **Track editor** | It starts and its screens are drawn. Saving a track and racing on it are not tested |
 | <img src="docs/readme/i-region.svg" width="24" height="24" alt=""> | **Languages** | English raced to the results; French, German, Italian and Spanish through the menus to the start of a race |
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
@@ -102,8 +103,8 @@ The kit holds no artwork: the game makes its pictures 4 times larger **from your
 This is DualPass HD: a first pass rounds the outlines, then an AI (Real-ESRGAN, on your graphics card) smooths the result. Without a
 suitable graphics card, or with the second pass turned off, you get the first pass alone. The renderer must be OpenGL.
 
-It covers the flags of the language menu, the cars and their cards, the tracks, the menus, the letters and the counters. The pages of the
-track editor and the screens shown while the game starts (legal notices, logos, "Loading") keep their original pictures.
+It covers the pictures shown while the game starts (legal notices, logos, "Loading"), the flags of the language menu, the cars and their
+cards, the tracks, the menus, the letters, the counters and the track editor's screens.
 
 ## Play in four steps
 

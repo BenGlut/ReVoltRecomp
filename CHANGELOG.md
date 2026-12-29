@@ -2,6 +2,13 @@
 
 Newest first. Versions follow `0.MINOR.PATCH`: MINOR for something new for the player, PATCH for corrections only.
 
+## 0.3.0 - 2026-12-29
+
+- **HD textures, more of the game and sharper**: the track editor's screens and the pictures shown while the game starts (legal notices,
+  logos, "Loading") are in HD; the menus' letters no longer carry bits of their neighbours; the track grounds keep their grain.
+- **The console's dithering is off**: at four times the resolution its dots were large and hid the textures.
+- Built on the newer shared engine.
+
 ## 0.2.0 - 2026-12-29
 
 - **HD textures, made on your computer from your own disc** (DualPass HD): pictures 4 times larger, off by default. Launcher, Mods,

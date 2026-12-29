@@ -42,7 +42,7 @@ switch = "HD Textures (from your disc)"
 command = "python3 tools/assets/revolt_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-01973-dualpass --ai"
 ai_pass = true
 time = "about a minute and a half on a Mac mini M6"
-size = "about 85 MB"
+size = "about 90 MB"
 needs = ["OpenGL", "a graphics card with Vulkan or Metal for the second pass"]
 
 [[adds]]
@@ -108,6 +108,10 @@ state = "English raced to the results; French, German, Italian and Spanish throu
 [[status]]
 area = "Other tracks and modes, two players"
 state = "Not tested yet"
+
+[[status]]
+area = "Track editor"
+state = "Works as far as tried: it starts and its screens are drawn, played by a script on macOS. Saving a track and racing on it: not tested"
 
 [[status]]
 area = "A real controller"

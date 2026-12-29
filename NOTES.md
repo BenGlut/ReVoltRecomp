@@ -131,6 +131,8 @@ Read in the game:
   of 256. Page n is drawn with the palettes of row n, one over the whole width (not one a tile, as in the tracks), the last picture with row
   7: read in the game's draws (`gpu_frame_dump`, `route_editor.py`) after a palette taken by quarter gave a black logo and grey letters.
   Same two files on both discs. In the menu the entry asks "Track Editor ?" with No chosen: left, then cross.
+- In the editor, Start opens its menu (units, pickups, adjust, save, new, load, quit); "save" asks for a start grid and then for a loop, so
+  saving a track and racing on it are not tested (a script would have to build a circuit).
 - Not read: `CD/LEVELS/FRON/TEXTURE.BIN` (256 x 512, 256 colours; not seen in video memory).
 - Track table in `GAMEE.EXE` at `0x8009dd10`, 13 records of `0x30`, lock state at `+0x24`. The track chosen in the menus is at `0x801046a0`,
   copied to `0x80111dfc` when the race starts: the test route writes the first to open a locked track.
@@ -145,7 +147,7 @@ Read in the game:
 
 - Players and multitap: the game's texts speak of split screen and "Multiplayer" (greyed with one pad); `game.toml` sets a multitap on port 1 as a guess.
 - New pictures a second, counted in the film of the race (30 s at 4x): 30 to 37 of the 50, at an uneven step: the game draws as fast as it can.
-- Races to the end in the other four languages, the track editor, championship, time trial, stunt arena; the American disc.
+- Races to the end in the other four languages, saving a track in the editor and racing on it, championship, time trial, stunt arena; the American disc.
 
 ## Commands
 
