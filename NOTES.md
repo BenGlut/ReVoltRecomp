@@ -106,7 +106,9 @@ the step has a lower limit of about 1/33 s that a mod could bring to 1/50.
 - Wide screens (legal, title, `AKLM*`) are sent as two halves of 128 x 256; the second pass sees them whole.
 - The language menu is a page of 256 x 256, 256 colours, inside `LOADER.EXE` at `0x6ca0`, palette at `0x16ca0`, sent as it is. The legal,
   logo and "Loading" pictures of the same program are not read.
-- Not read: `CD/LEVELS/FRON/TEXTURE.BIN` (256 x 512, 256 colours: the car cards; not found in video memory on the screens looked at) and the
+- The car cards are `CD/LEVELS/FRON/CARBOX.BIN`, a sheet 256 wide of 64 x 52 cards, four a row. When the car screen first shows, its top
+  256 rows are sent in one block; going through the cars sends one card at a time.
+- Not read: `CD/LEVELS/FRON/TEXTURE.BIN` (256 x 512, 256 colours; not seen in video memory) and the
   track editor's `CD/TEDIT/TEXTURES.TPG` with `PALETTES.CLT`.
 - Track table in `GAMEE.EXE` at `0x8009dd10`, 13 records of `0x30`, lock state at `+0x24`. The track chosen in the menus is at `0x801046a0`,
   copied to `0x80111dfc` when the race starts: the test route writes the first to open a locked track.
