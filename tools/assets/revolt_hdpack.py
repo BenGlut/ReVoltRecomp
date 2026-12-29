@@ -21,7 +21,7 @@ import os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 from psxfile import Disc
-VERSION = 8      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 9      # raise it when the pictures change: the launcher then makes the pack again
 
 
 def track1(source):
@@ -50,10 +50,9 @@ def pieces(name, data, pal):
     if base == 'ENV': yield 128, 128, data, colours
     elif base == 'TSCREEN':                                                   # sixteen frames of 160 x 128, each with its palette
         for i in range(len(data) // 20480): yield 80, 128, data[i * 20480:(i + 1) * 20480], colours[i * 256:(i + 1) * 256]
-    elif base == 'CARBOX':                                                    # a sheet 256 wide: boxes of 64 x 128
-        rows = len(data) // 256
-        for y in sorted({*range(0, rows - 127, 128), rows - 128}):
-            for x in range(0, 256, 64): yield 32, 128, cut(x, y, 64, 128, 256), colours
+    elif base == 'CARBOX':                                                    # the car cards: a sheet 256 wide, four cards of 64 x 52 a row
+        for y in range(0, len(data) // 256 - 51, 52):
+            for x in range(0, 256, 64): yield 32, 52, cut(x, y, 64, 52, 256), colours
     elif base == 'CARDFRON':                                                  # 16 colours, sent 32 rows at a time: one row of tiles
         for y in range(0, len(data) // 128, 32): yield 64, 32, data[y * 128:(y + 32) * 128], colours
     elif base in ('LOADGAME', 'TITLE'): yield 128, 256, data, colours
