@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""route_take.py state|hd|original <folder>: 30 seconds of the first race, the same play with and without the HD textures, for the site.
+"""route_take.py state|hd|original <folder>: 20 seconds of the first race, the same play with and without the HD textures, for the site.
 state: to the green light, the car handed to the game's own driver (test only), a save state in slot 1.
-hd, original: that state loaded, then every picture of the next 30 s (hd/, original/), the car's place at each, and for hd the sound.
+hd, original: that state loaded, then every picture of the next 20 s (hd/, original/), the car's place at each, and for hd the sound.
 IR=4x PSX_X_DEBUG_PAUSE=1, and GAME_HD=<pack> for state and hd (run.sh)."""
 import json, os, struct, sys, time, wave
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from revolt import *
 
-SIZE, POS, TYPE, CONTROL, NEED = 0x12F0, 0x3D0, 0x8, 0x14, 30 * 50
+SIZE, POS, TYPE, CONTROL, NEED = 0x12F0, 0x3D0, 0x8, 0x14, 20 * 50
 step_, OUT = sys.argv[1], os.path.abspath(sys.argv[2])
 os.makedirs(f'{OUT}/{step_}', exist_ok=True)
 def pos(k): return struct.unpack('<3i', ram(CARS + k * SIZE + POS, 12))
