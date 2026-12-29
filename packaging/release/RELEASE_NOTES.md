@@ -16,10 +16,10 @@ code, picture, sound or BIOS of Sony is in it.
 
 | Tested | macOS (Apple Silicon) | Windows | Linux |
 |---|---|---|---|
-| Kit set up from a disc | TO CHECK | not tested | not tested |
-| Update of a 0.1.0 folder, save and settings kept | TO CHECK | not tested | not tested |
-| HD textures turned on in the launcher, then a race | TO CHECK | not tested | not tested |
-| Speed and sound over five minutes with HD textures | TO CHECK | not tested | not tested |
+| Kit set up from a disc | yes, on a Mac mini M6, over a 0.1.0 folder | not tested | not tested |
+| Update of a 0.1.0 folder: memory card save and a save state read again | yes | not tested | not tested |
+| HD textures turned on in the launcher, then a race | yes | not tested | not tested |
+| Five minutes of races with HD textures: 49.7 to 49.8 frames a second, no sound gap (test sound device) | yes | not tested | not tested |
 
 With HD textures, the menus, the car selection, the 13 tracks and the menus in the five languages were counted on macOS in a build from the
 sources: every textured drawing had its HD picture, except the folds drawn over the flag of the start screen. The track editor's pages and
