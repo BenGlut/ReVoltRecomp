@@ -16,7 +16,6 @@ def count(name, span=100):
 
 to_main_menu()
 count('main')
-say('uploads at 704,256 in the menu:', call('hd_uploads', x=752, y=340))
 for screen, value, key in (('select-race', SELECT_RACE, 'CROSS'), ('mode', MODE, 'CROSS'), ('name', NAME, 'CROSS'), ('car', CAR, 'CROSS START')):
     reach(screen, lambda: menu() == value, keys=key, limit=60, patience=150)
 count('car')

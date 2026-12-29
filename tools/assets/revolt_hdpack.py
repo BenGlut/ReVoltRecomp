@@ -20,7 +20,7 @@ import os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 from psxfile import Disc
-VERSION = 3      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 4      # raise it when the pictures change: the launcher then makes the pack again
 BLOCK = 32       # texels: the grain of the palette choice
 
 
@@ -57,7 +57,8 @@ def calm(px, w, h, palettes):
 
 
 def pieces(name, data, pal):
-    """The pictures the game sends as 256 colours, or only in part: (words wide, rows, the bytes sent, their 256 or 16 colours).
+    """The pictures the game sends as 256 colours, or only in part: (words wide, rows, the bytes sent, their 256 or 16 colours[, the halves
+    a picture too wide for a page of pass 2 is drawn from]).
     Seen in the running game (NOTES.md): the TV screen, the car boxes, the card pictures, the environment map, the loading screens."""
     base, colours = name.rsplit('/', 1)[-1][:-4], struct.unpack(f'<{len(pal) // 2}H', pal)
     def cut(x, y, wide, rows, stride): return b''.join(data[(y + r) * stride + x:(y + r) * stride + x + wide] for r in range(rows))
@@ -72,8 +73,9 @@ def pieces(name, data, pal):
         for y in range(0, len(data) // 128, 32): yield 64, 32, data[y * 128:(y + 32) * 128], colours
     elif base in ('LOADGAME', 'TITLE'): yield 128, 256, data, colours
     elif base in ('AKLM', 'AKLMLON', 'LEGAL'):                                # 512 x 256: whole, and as its two halves
-        yield 256, 256, data, colours
-        for x in (0, 256): yield 128, 256, cut(x, 0, 256, 256, 512), colours
+        halves = [cut(x, 0, 256, 256, 512) for x in (0, 256)]
+        for half in halves: yield 128, 256, half, colours
+        yield 256, 256, data, colours, halves
 
 
 def as_sent(name, colours):
@@ -94,21 +96,28 @@ def read(source, only, say):
     if not names:
         raise ValueError('this disc has no Re-Volt picture')
     arts, known, sheets = [], {}, {}
+    def drawing(w, h, px, colours, index=False):
+        """its number: two places that hold the same texels in the same colours share one drawing"""
+        key = w, h, px, colours
+        if key not in known:
+            known[key] = len(arts)
+            palettes = [colours[i:i + 16] for i in range(0, 256, 16)]
+            arts.append(d.Art(w, h, calm(px, w, h, palettes), colours, follow=16) if index else d.Art(w, h, px, colours))
+        return known[key]
+    def four_bits(sent): return bytes((byte >> shift) & 15 for byte in sent for shift in (0, 4))
     for name in names:
         data = disc.read(*files[name])
         pal = disc.read(*files[name[:-4] + '.PAL'])
         base = name.rsplit('/', 1)[-1][:-4]
-        for words, h, sent, colours in ((w, h, sent, c) for w, h, sent, first in pieces(name, data, pal) for c in as_sent(name, first)):
-            index = base == 'CARDFRON'                            # 16 colours, several palettes: one picture follows them
-            w, px = (words * 4, bytes((byte >> shift) & 15 for byte in sent for shift in (0, 4))) if index else (words * 2, sent)
-            key = w, h, px, colours
-            if key not in known:
-                known[key] = len(arts)
-                palettes = [colours[i:i + 16] for i in range(0, 256, 16)]
-                arts.append(d.Art(w, h, calm(px, w, h, palettes), colours, follow=16) if index else d.Art(w, h, px, colours))
-            sheet, place = sheets.setdefault(zlib.crc32(sent), dict(w=words, h=h, data=sent, put={})), {(0, 0, w, h): known[key]}
-            if index: sheet['index'] = (0, place)
-            else: sheet['put'][1, colours] = place
+        for words, h, sent, first, *halves in pieces(name, data, pal):
+            for colours in as_sent(name, first):
+                index = base == 'CARDFRON'                        # 16 colours, several palettes: one picture follows them
+                parts = halves[0] if halves else (sent,)
+                w = words * (4 if index else 2) // len(parts)
+                place = {(k * w, 0, w, h): drawing(w, h, four_bits(part) if index else part, colours, index) for k, part in enumerate(parts)}
+                sheet = sheets.setdefault(zlib.crc32(sent), dict(w=words, h=h, data=sent, put={}))
+                if index: sheet['index'] = (0, place)
+                else: sheet['put'][1, colours] = place
         if base in ('CARDFRON', 'ENV'):                          # sent one way only: the same bytes cannot stand for two shapes
             continue
         if len(pal) != 512:
@@ -119,24 +128,25 @@ def read(source, only, say):
         elif len(data) in (32768, 8192):                              # 16 colours, sixteen palettes
             w = h = 256 if len(data) == 32768 else 128
             words, mode = w // 4, 0
-            px = bytes((byte >> shift) & 15 for byte in data for shift in (0, 4))
+            px = four_bits(data)
         else:
             continue
         for colours in (as_sent(name, colours) if mode == 1 else (colours,)):
-            key = w, h, px, colours
-            if key not in known:
-                known[key] = len(arts)
-                if mode == 1:
-                    arts.append(d.Art(w, h, px, colours))
-                else:
-                    palettes = [colours[i:i + 16] for i in range(0, 256, 16)]
-                    arts.append(d.Art(w, h, calm(px, w, h, palettes), colours, follow=16))
+            place = {(0, 0, w, h): drawing(w, h, px, colours, mode == 0)}
             sheet = sheets.setdefault(zlib.crc32(data), dict(w=words, h=h, data=data, put={}))
-            place = {(0, 0, w, h): known[key]}
             if mode == 1:
                 sheet['put'][1, colours] = place
             else:
                 sheet['index'] = (0, place)
+    # The page of the race's counters and icons, as the game sends it where a level has rows of its own: INGAME2 with its rows 128 to 191
+    # taken from the level's EXTRA.BIN (seen in the menus, with the front end's: NOTES.md).
+    hud, extras = 'CD/GENERIC/INGAME2.BIN', [n for n in names if n.endswith('/EXTRA.BIN')]
+    if hud in names and extras:
+        page, colours = disc.read(*files[hud]), struct.unpack('<256H', disc.read(*files[hud[:-4] + '.PAL']))
+        for name in extras:
+            data = page[:128 * 128] + disc.read(*files[name]) + page[192 * 128:]
+            if len(data) != len(page): continue
+            sheets.setdefault(zlib.crc32(data), dict(w=64, h=256, data=data, put={}))['index'] = (0, {(0, 0, 256, 256): drawing(256, 256, four_bits(data), colours, True)})
     say(0, f'{len(arts)} pictures on the disc')
     return arts, sheets
 
