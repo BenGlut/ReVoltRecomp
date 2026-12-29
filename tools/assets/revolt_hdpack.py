@@ -21,7 +21,7 @@ import os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 from psxfile import Disc
-VERSION = 9      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 10      # raise it when the pictures change: the launcher then makes the pack again
 
 
 def track1(source):
@@ -133,6 +133,15 @@ def read(source, only, say):
             data = page[:128 * 128] + disc.read(*files[name]) + page[192 * 128:]
             if len(data) != len(page): continue
             sheets.setdefault(zlib.crc32(data), dict(w=64, h=256, data=data, put={}))['index'] = (0, {(0, 0, 256, 256): drawing(256, 256, four_bits(data), colours[:128] + rows + colours[192:], True)})
+    # When the car screen first shows, the top 256 rows of the card sheet go in one block (its first four rows of cards are whole there);
+    # going through the cars then sends one card at a time. Both draw the same pictures.
+    box = 'CD/LEVELS/FRON/CARBOX.BIN'
+    if box in names:
+        sheet, colours = disc.read(*files[box]), struct.unpack_from('<256H', disc.read(*files[box[:-4] + '.PAL']))
+        place = {(x, y, 64, 52): drawing(64, 52, b''.join(sheet[r * 256 + x:r * 256 + x + 64] for r in range(y, y + 52)), colours)
+                 for y in range(0, 208, 52) for x in range(0, 256, 64)}
+        block = sheet[:65536]
+        sheets.setdefault(zlib.crc32(block), dict(w=128, h=256, data=block, put={}))['put'][1, colours] = place
     # The language menu: one page of 256 x 256 in 256 colours inside the boot program, its palette behind it (European disc, read in video
     # memory). The flags and the line under the English one are drawn apart, so that they do not run into each other.
     boot = files.get('CD/LOADER.EXE')
