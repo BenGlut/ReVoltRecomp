@@ -12,6 +12,7 @@ Files read by psxrecomp: Hashes.ini + revolt-texture-replacements/TTTTTTTT-*.png
 
 What it reads: the raw pictures of the disc, a .BIN with its .PAL beside it.
   cars (CARS/*/TEXTURE, ZEXTURE)     256 x 128, 256 colours
+  the language menu (LOADER.EXE)     256 x 256, 256 colours, inside the boot program
   tracks and the game's own pages    16 colours, the 512 bytes of the .PAL being sixteen palettes: 256 x 256 or 128 x 128 (MIP), or one row of
                                      tiles of 256 x 64 (EXTRA, CARDFRON). A page is four tiles wide and each tile has the palette of its number;
                                      the second pass sees the page in these colours, and the result goes back to palette numbers, so that the
@@ -20,7 +21,7 @@ import os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 from psxfile import Disc
-VERSION = 7      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 8      # raise it when the pictures change: the launcher then makes the pack again
 
 
 def track1(source):
@@ -133,6 +134,15 @@ def read(source, only, say):
             data = page[:128 * 128] + disc.read(*files[name]) + page[192 * 128:]
             if len(data) != len(page): continue
             sheets.setdefault(zlib.crc32(data), dict(w=64, h=256, data=data, put={}))['index'] = (0, {(0, 0, 256, 256): drawing(256, 256, four_bits(data), colours[:128] + rows + colours[192:], True)})
+    # The language menu: one page of 256 x 256 in 256 colours inside the boot program, its palette behind it (European disc, read in video
+    # memory). The flags and the line under the English one are drawn apart, so that they do not run into each other.
+    boot = files.get('CD/LOADER.EXE')
+    if boot and boot[1] == 702464 and (not only or any(o in 'CD/LOADER.EXE' for o in only.split(','))):
+        program = disc.read(*boot)
+        data, colours = program[0x6ca0:0x16ca0], struct.unpack_from('<256H', program, 0x16ca0)
+        place = {(x, y, w, h): drawing(w, h, b''.join(data[r * 256 + x:r * 256 + x + w] for r in range(y, y + h)), colours)
+                 for x, y, w, h in ((0, 0, 160, 94), (0, 94, 256, 34), (0, 128, 128, 64), (128, 128, 128, 64), (0, 192, 128, 64), (128, 192, 128, 64))}
+        sheets.setdefault(zlib.crc32(data), dict(w=128, h=256, data=data, put={}))['put'][1, colours] = place
     say(0, f'{len(arts)} pictures on the disc')
     return arts, sheets
 
