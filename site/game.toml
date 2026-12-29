@@ -37,17 +37,21 @@ windows = "built"
 linux = "built"
 
 [hd]
-method = "none"
-switch = ""
-command = ""
-ai_pass = false
-time = ""
-size = ""
-needs = []
+method = "switch"
+switch = "HD Textures (from your disc)"
+command = "python3 tools/assets/revolt_hdpack.py \"path/to/your disc.cue\" --out build-release/mods/texture-packs/SLES-01973-dualpass --ai"
+ai_pass = true
+time = "about a minute and a half on a Mac mini M6"
+size = "about 85 MB"
+needs = ["OpenGL", "a graphics card with Vulkan or Metal for the second pass"]
 
 [[adds]]
 id = "computer"
 text = "A program of its own, not an emulator, with the music read from your own disc"
+
+[[adds]]
+id = "hd"
+text = "HD textures 4 times larger, made on your computer from your own disc (off by default)"
 
 [[adds]]
 id = "disc"
