@@ -12,16 +12,15 @@ Files read by psxrecomp: Hashes.ini + revolt-texture-replacements/TTTTTTTT-*.png
 
 What it reads: the raw pictures of the disc, a .BIN with its .PAL beside it.
   cars (CARS/*/TEXTURE, ZEXTURE)     256 x 128, 256 colours
-  tracks and the game's own pages    16 colours, 256 x 256 or 128 x 128, the 512 bytes of the .PAL being sixteen palettes. Which part takes which
-                                     palette is written in the models, not beside the picture; for the second pass each 32 x 32 block takes the
-                                     palette that gives it the calmest picture, and the result goes back to palette numbers, so that in the game
-                                     every part keeps the colours of its own palette."""
-import collections, os, struct, sys, zlib
+  tracks and the game's own pages    16 colours, the 512 bytes of the .PAL being sixteen palettes: 256 x 256 or 128 x 128 (MIP), or one row of
+                                     tiles of 256 x 64 (EXTRA, CARDFRON). A page is four tiles wide and each tile has the palette of its number;
+                                     the second pass sees the page in these colours, and the result goes back to palette numbers, so that the
+                                     game may draw a tile with any palette."""
+import os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 from psxfile import Disc
-VERSION = 5      # raise it when the pictures change: the launcher then makes the pack again
-BLOCK = 32       # texels: the grain of the palette choice
+VERSION = 6      # raise it when the pictures change: the launcher then makes the pack again
 
 
 def track1(source):
@@ -34,31 +33,11 @@ def track1(source):
     raise ValueError(f'{source}: no track in this .cue')
 
 
-def calm(px, w, h, palettes):
-    """px (16-colour entries) -> entries + 16 x the palette of their block: the one whose neighbours differ least for the colours it shows."""
-    rgb = [[((v & 31), (v >> 5) & 31, (v >> 10) & 31) for v in p] for p in palettes]
-    out = bytearray(px)
-    for by in range(0, h, BLOCK):
-        for bx in range(0, w, BLOCK):
-            rows = [px[y * w + bx:y * w + min(bx + BLOCK, w)] for y in range(by, min(by + BLOCK, h))]
-            used = set().union(*rows)
-            pairs, count = {}, collections.Counter()
-            for r in rows:
-                count.update(r)
-                for a, b in zip(r, r[1:]):
-                    if a != b: pairs[a, b] = pairs.get((a, b), 0) + 1
-            def rough(k):
-                c = rgb[k]; shades = len({c[v] for v in used})
-                if shades < min(len(used), 3): return float('inf')          # a palette that shows this part as one flat colour is not its own
-                def apart(a, b): return abs(c[a][0] - c[b][0]) + abs(c[a][1] - c[b][1]) + abs(c[a][2] - c[b][2])
-                # Neighbours against any two texels of the block, so that a dark palette does not win because all its colours are close;
-                # the power above 1 prefers, of two palettes of the same shape, the one that shows it more (white letters, not dark green).
-                spread = sum(n * m * apart(a, b) for a, n in count.items() for b, m in count.items()) / sum(count.values()) ** 2
-                return sum(n * apart(a, b) for (a, b), n in pairs.items()) / spread ** 1.25 if spread else float('inf')
-            k = min(range(len(palettes)), key=rough)
-            for y in range(by, min(by + BLOCK, h)):
-                for x in range(bx, min(bx + BLOCK, w)): out[y * w + x] = k * 16 + px[y * w + x]
-    return bytes(out)
+def tiled(px, w, h):
+    """16-colour entries -> entries + 16 x the number of their tile. A page is four tiles wide (64 texels on 256, 32 on 128) and the game
+    draws each tile with the palette of its number: 0 to 3 along the top, 4 to 7 below, and so on (NOTES.md)."""
+    t = w // 4
+    return bytes((y // t * 4 + x // t) * 16 + px[y * w + x] for y in range(h) for x in range(w))
 
 
 def pieces(name, data, pal):
@@ -74,7 +53,7 @@ def pieces(name, data, pal):
         rows = len(data) // 256
         for y in sorted({*range(0, rows - 127, 128), rows - 128}):
             for x in range(0, 256, 64): yield 32, 128, cut(x, y, 64, 128, 256), colours
-    elif base == 'CARDFRON':                                                  # 16 colours, sent 32 rows at a time
+    elif base == 'CARDFRON':                                                  # 16 colours, sent 32 rows at a time: one row of tiles
         for y in range(0, len(data) // 128, 32): yield 64, 32, data[y * 128:(y + 32) * 128], colours
     elif base in ('LOADGAME', 'TITLE'): yield 128, 256, data, colours
     elif base in ('AKLM', 'AKLMLON', 'LEGAL'):                                # 512 x 256: whole, and as its two halves
@@ -106,8 +85,7 @@ def read(source, only, say):
         key = w, h, px, colours
         if key not in known:
             known[key] = len(arts)
-            palettes = [colours[i:i + 16] for i in range(0, 256, 16)]
-            arts.append(d.Art(w, h, calm(px, w, h, palettes), colours, follow=16) if index else d.Art(w, h, px, colours))
+            arts.append(d.Art(w, h, tiled(px, w, h), colours, follow=16) if index else d.Art(w, h, px, colours))
         return known[key]
     def four_bits(sent): return bytes((byte >> shift) & 15 for byte in sent for shift in (0, 4))
     for name in names:
@@ -131,7 +109,7 @@ def read(source, only, say):
         if base in ('TEXTURE', 'ZEXTURE') and '/CARS/' in name and len(data) == 256 * 128:
             w, h, words, mode, px = 256, 128, 128, 1, data
         elif len(data) in (32768, 8192):                              # 16 colours, sixteen palettes
-            w = h = 256 if len(data) == 32768 else 128
+            w, h = (256, 256) if len(data) == 32768 else (256, 64) if base == 'EXTRA' else (128, 128)
             words, mode = w // 4, 0
             px = four_bits(data)
         else:
@@ -149,9 +127,10 @@ def read(source, only, say):
     if hud in names and extras:
         page, colours = disc.read(*files[hud]), struct.unpack('<256H', disc.read(*files[hud[:-4] + '.PAL']))
         for name in extras:
+            rows = struct.unpack('<256H', disc.read(*files[name[:-4] + '.PAL']))[:64]     # the level's own four palettes, for its tiles 8 to 11
             data = page[:128 * 128] + disc.read(*files[name]) + page[192 * 128:]
             if len(data) != len(page): continue
-            sheets.setdefault(zlib.crc32(data), dict(w=64, h=256, data=data, put={}))['index'] = (0, {(0, 0, 256, 256): drawing(256, 256, four_bits(data), colours, True)})
+            sheets.setdefault(zlib.crc32(data), dict(w=64, h=256, data=data, put={}))['index'] = (0, {(0, 0, 256, 256): drawing(256, 256, four_bits(data), colours[:128] + rows + colours[192:], True)})
     say(0, f'{len(arts)} pictures on the disc')
     return arts, sheets
 
