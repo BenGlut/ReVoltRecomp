@@ -1,6 +1,6 @@
 {
- "version": "0.2.0",
- "where": "measure build, macOS (Mac mini M6), OpenGL 4x, both passes, pack version 10; the 13 tracks counted with version 6 (later versions changed pixels and added the language page and the car cards, not which track textures match)",
+ "version": "0.3.0",
+ "where": "measure build, macOS (Mac mini M6), OpenGL 4x, both passes, pack version 11: every scene below counted again with it",
  "scenes": {
   "start (language menu) en": [
    400,
@@ -23,110 +23,112 @@
    600
   ],
   "menus en": [
-   101090,
-   101090
+   102928,
+   102928
   ],
   "menus fr": [
    101530,
    101530
   ],
   "menus de": [
-   102850,
-   102850
+   104720,
+   104720
   ],
   "menus it": [
-   100440,
-   100440
+   102300,
+   102300
   ],
   "menus es": [
-   102168,
-   102168
+   104060,
+   104060
   ],
   "car selection": [
    66592,
    66592
   ],
   "track selection": [
-   84131,
-   84131
+   83548,
+   83548
   ],
   "race start": [
-   65602,
-   65602
+   50453,
+   50455
   ],
   "race": [
-   69983,
-   69983
+   63691,
+   63691
   ],
   "race Toys in the Hood 1": [
-   121389,
-   121389
+   112240,
+   112240
   ],
   "race Supermarket 2": [
-   170901,
-   170901
+   125694,
+   125694
   ],
   "race Museum 2": [
-   178266,
-   178266
+   147531,
+   147531
   ],
   "race Botanical Gardens": [
-   166436,
-   166436
+   125213,
+   125213
   ],
   "race Toy World 1": [
-   159439,
-   159439
+   145967,
+   145967
   ],
   "race Ghost Town 1": [
-   119423,
-   119423
+   113579,
+   113579
   ],
   "race Toy World 2": [
-   184263,
-   184263
+   158271,
+   158271
   ],
   "race Toys in the Hood 2": [
-   111876,
-   111876
+   96557,
+   96557
   ],
   "race Toytanic 1": [
-   163665,
-   163665
+   127998,
+   127998
   ],
   "race Museum 1": [
-   155311,
-   155311
+   117661,
+   117661
   ],
   "race Supermarket 1": [
-   119426,
-   119426
+   100171,
+   100171
   ],
   "race Ghost Town 2": [
-   136012,
-   136012
+   119313,
+   119313
   ],
   "race Toytanic 2": [
-   128638,
-   128638
+   107010,
+   107010
+  ],
+  "track editor en": [
+   472320,
+   472560
   ]
  },
  "counter": "applied_draws",
  "files": {
   "looked_at": 882,
   "with_pictures": 131,
-  "read_by_the_tool": 129
+  "read_by_the_tool": 130
  },
  "left_out": [
   "start screen, one draw of three: the folds drawn over the flag are made by the game as it runs, not a picture of the disc",
-  "the track editor pages CD/TEDIT/TEXTURES.TPG with PALETTES.CLT (the editor is not tested)",
-  "CD/LEVELS/FRON/TEXTURE.BIN: not seen in video memory on the screens looked at",
-  "the legal, logo and Loading screens of LOADER.EXE (not counted in \"original\")"
+  "CD/LEVELS/FRON/TEXTURE.BIN: not seen in video memory on the screens looked at"
  ],
  "passes": {
-  "both": 220,
+  "both": 232,
   "first_only": 0,
-  "original": 10,
+  "original": 2,
   "why": ""
  }
 }

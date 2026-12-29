@@ -59,11 +59,15 @@ reach('main-menu', lambda: menu() == MAIN, keys='CROSS', limit=120, patience=200
 for _ in range(5): press('DOWN', after=30)
 picture('main'); press('CROSS', after=50); picture('ask')
 press('LEFT', after=30); press('CROSS', after=10)        # "Track Editor ?": No is chosen, Yes is on its left
+before = call('hd_textures') if os.environ.get('GAME_HD') else None
 for i in range(16):
     frames(100); look(f'editor-{i:02d}'); picture(f'editor-{i:02d}'); palettes()
     if i % 2: press('CROSS', after=30); look(f'editor-{i:02d}')
 for i, key in enumerate(('START', 'DOWN', 'CROSS', 'TRIANGLE', 'SELECT', 'SQUARE', 'CIRCLE', 'R1', 'L1')):
     press(key, after=60); look(f'menu-{key}'); picture(f'menu-{i}-{key}'); palettes()
+if before:                                                # the editor's own draws, loading screen to the last menu
+    after = call('hd_textures'); q, m, a = (after[k] - before[k] for k in ('draw_queries', 'matched_draws', 'applied_draws'))
+    say(f'hd editor: applied {a} matched {m} of {q} draws')
 json.dump([list(k) + d for k, d in sorted(drawn.items())], open(f'{OUT}/cluts.json', 'w'))
 json.dump([dict(v) for v in seen.values()], open(f'{OUT}/uploads.json', 'w'), indent=1)
 report()

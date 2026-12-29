@@ -94,6 +94,18 @@ def read(source, only, say):
         if ground: arts[known[key]].grain = GRAIN
         return known[key]
     def four_bits(sent): return bytes((byte >> shift) & 15 for byte in sent for shift in (0, 4))
+    def letters(px, colours):
+        """The menus' font (on INGAME1): cells of 12 x 8 with no line between them. Each letter is a drawing of its own with see-through
+        all around, or bits of the letters above and below show along its edges."""
+        sides, ends = [[0] * 8] * d.REACH, [[0] * 12] * d.REACH
+        cells = [(x, y) for y in range(64, 112, 8) for x in range(64, 244, 12)] + [(x, 112) for x in (64, 76, 88)]
+        out = {}
+        for x, y in cells:
+            at = (y // 64 * 4 + x // 64) * 16
+            pal = tuple(0 if i == 0 and c == 0x8000 else c for i, c in enumerate(colours[at:at + 16]))
+            arts.append(d.Art(12, 8, b''.join(px[r * 256 + x:r * 256 + x + 12] for r in range(y, y + 8)), pal, (sides, sides, ends, ends), flat=False, follow=1))
+            out[x, y, 12, 8] = len(arts) - 1
+        return out
     for name in names:
         data = disc.read(*files[name])
         pal = disc.read(*files[name[:-4] + '.PAL'])
@@ -127,7 +139,7 @@ def read(source, only, say):
             if mode == 1:
                 sheet['put'][1, colours] = place
             else:
-                sheet['index'] = (0, place)
+                sheet['index'] = (0, place, letters(px, colours)) if name == 'CD/GENERIC/INGAME1.BIN' else (0, place)
     # The page of the race's counters and icons, as the game sends it where a level has rows of its own: INGAME2 with its rows 128 to 191
     # taken from the level's EXTRA.BIN (seen in the menus, with the front end's: NOTES.md).
     hud, extras = 'CD/GENERIC/INGAME2.BIN', [n for n in names if n.endswith('/EXTRA.BIN')]

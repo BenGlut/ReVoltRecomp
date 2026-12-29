@@ -116,6 +116,9 @@ Read in the game:
   below, and so on. Nothing beside the picture says so; guessing the palette from the pixels broke the letters in pass 2.
 - A `0x8000` (black) in the first entry of a page palette on the disc is `0x0000` in video memory: see-through. Left as black, the second pass
   draws black specks around the letters.
+- The menus' font is on `INGAME1`: cells of 12 x 8 from x 64, y 64 to 119, with no line between them. Upscaled with the whole page, the
+  letters took bits of the ones above and below; each cell is now a drawing of its own with see-through all around. A game on `dualpass.py`
+  with a packed font wants the same.
 - The game composes one interface page itself: `INGAME2` with 64 rows of the level's `EXTRA` at row 128, those tiles keeping the level's palettes.
 - Wide screens (legal, title, `AKLM*`) are sent as two halves of 128 x 256; the second pass sees them whole.
 - The language menu is a page of 256 x 256, 256 colours, inside `LOADER.EXE` at `0x6ca0`, palette at `0x16ca0`, sent as it is. After it: the legal

@@ -161,5 +161,5 @@ A line `{1: a, 2: b}[DISC]` gives the address in each edition of the table above
   - 38: - Boot program SLUS_008.51 (entry 0x800A7DD8). `CD/` has the five GAMEx and TEDITx, the root only GAMEE and TEDITE; the boot program still names all five.
   - 39: - TEDITE.EXE is smaller (0x11F000 in memory against 0x13D800). Entries: GAMEE 0x80091688, TEDITE 0x800348D0.
   - 53: (TEDITE/F/G/I/S.EXE) a table at 0x80045144 and 0x80045230 is read as code, its first words decode as a jump with another one in its delay
-  - 132: - Track table in `GAMEE.EXE` at `0x8009dd10`, 13 records of `0x30`, lock state at `+0x24`. The track chosen in the menus is at `0x801046a0`,
-  - 133: copied to `0x80111dfc` when the race starts: the test route writes the first to open a locked track.
+  - 135: - Track table in `GAMEE.EXE` at `0x8009dd10`, 13 records of `0x30`, lock state at `+0x24`. The track chosen in the menus is at `0x801046a0`,
+  - 136: copied to `0x80111dfc` when the race starts: the test route writes the first to open a locked track.
