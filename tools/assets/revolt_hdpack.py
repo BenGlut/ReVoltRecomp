@@ -16,11 +16,11 @@ What it reads: the raw pictures of the disc, a .BIN with its .PAL beside it.
                                      palette is written in the models, not beside the picture; for the second pass each 32 x 32 block takes the
                                      palette that gives it the calmest picture, and the result goes back to palette numbers, so that in the game
                                      every part keeps the colours of its own palette."""
-import os, struct, sys, zlib
+import collections, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 from psxfile import Disc
-VERSION = 4      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 5      # raise it when the pictures change: the launcher then makes the pack again
 BLOCK = 32       # texels: the grain of the palette choice
 
 
@@ -42,14 +42,19 @@ def calm(px, w, h, palettes):
         for bx in range(0, w, BLOCK):
             rows = [px[y * w + bx:y * w + min(bx + BLOCK, w)] for y in range(by, min(by + BLOCK, h))]
             used = set().union(*rows)
-            pairs = {}
+            pairs, count = {}, collections.Counter()
             for r in rows:
+                count.update(r)
                 for a, b in zip(r, r[1:]):
                     if a != b: pairs[a, b] = pairs.get((a, b), 0) + 1
             def rough(k):
                 c = rgb[k]; shades = len({c[v] for v in used})
                 if shades < min(len(used), 3): return float('inf')          # a palette that shows this part as one flat colour is not its own
-                return sum(n * (abs(c[a][0] - c[b][0]) + abs(c[a][1] - c[b][1]) + abs(c[a][2] - c[b][2])) for (a, b), n in pairs.items()) / shades
+                def apart(a, b): return abs(c[a][0] - c[b][0]) + abs(c[a][1] - c[b][1]) + abs(c[a][2] - c[b][2])
+                # Neighbours against any two texels of the block, so that a dark palette does not win because all its colours are close;
+                # the power above 1 prefers, of two palettes of the same shape, the one that shows it more (white letters, not dark green).
+                spread = sum(n * m * apart(a, b) for a, n in count.items() for b, m in count.items()) / sum(count.values()) ** 2
+                return sum(n * apart(a, b) for (a, b), n in pairs.items()) / spread ** 1.25 if spread else float('inf')
             k = min(range(len(palettes)), key=rough)
             for y in range(by, min(by + BLOCK, h)):
                 for x in range(bx, min(bx + BLOCK, w)): out[y * w + x] = k * 16 + px[y * w + x]
