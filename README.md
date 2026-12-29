@@ -87,7 +87,7 @@
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
 This is a **first version**. A script played it on macOS (Apple Silicon), with the player's car driven by the game's own computer driver;
-no person has played it yet, and a real controller is not tested. Windows is not tested. On Linux: installed from the kit on a
+no person has played it yet, and a real controller is not tested. On a Windows 11 PC (Core i5-6500, Intel HD Graphics 530) a script built the 0.1.0 kit and drove in a race on the first track (speed and sound were not measured there). On Linux: installed from the kit on a
 fresh Ubuntu 24.04 (x86-64) with the packages below; the game starts. Speed, sound and a graphics card were not tested there. Tell us how far you get:
 [open an issue](https://github.com/BenGlut/ReVoltRecomp/issues) with your system and the place in the game.
 
@@ -113,7 +113,7 @@ track editor and the screens shown while the game starts (legal notices, logos, 
 |:---:|:---:|:---:|
 | Apple Silicon (M1 or newer) | Windows 10 / 11, 64-bit | x64 |
 | `…-macos-arm64.zip` | `…-windows-x64.zip` | `…-linux-x64.zip` |
-| **Played by a script** | Built automatically, not yet played | Starts on Ubuntu 24.04, not yet played |
+| **Played by a script** | First minutes played by a script | Starts on Ubuntu 24.04, not yet played |
 
 All are on the **[latest release page](https://github.com/BenGlut/ReVoltRecomp/releases/latest)**. Unzip yours into a folder of its
 own, for example `Documents/Re-Volt`.
