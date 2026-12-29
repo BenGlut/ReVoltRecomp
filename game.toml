@@ -43,9 +43,6 @@ overlay_region_floor = "0x10000"
 [video]
 renderer = "opengl"
 aspect_ratio = "4:3"
-# The console's dither pattern is drawn on the console's own grid: at 4x each of its dots is 4 wide and hides the textures. Off shows no
-# colour bands in this game's gradients (rule C92, compared on the car screen and in two races). The launcher's settings can turn it back on.
-dithering = "off"
 
 [controller]
 default_mode = "digital"

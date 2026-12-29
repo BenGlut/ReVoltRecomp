@@ -4,8 +4,6 @@ Re-Volt (Europe, SLES-01973) as a native program, built on your computer from yo
 disc)**, wait for the progress bar once, press **Play**. The pictures of the game become 4 times larger (DualPass HD: outlines rounded, then
 an AI on your graphics card). Off by default, OpenGL only. The kit holds no artwork.
 
-The console's dithering is now off, so the textures are no longer hidden under its dot pattern; the launcher's settings can turn it on.
-
 **Updating from 0.1.0:** unzip this kit over your folder, open **Re_Volt** and click **Generate & rebuild**. Saves and settings stay.
 
 A script played it on macOS, no person yet.
