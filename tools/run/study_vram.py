@@ -16,6 +16,10 @@ def vram(name):
     open(f'{W}/logs/ram/vram-{name}.bin', 'wb').write(b''.join(rows))
     shot(name); say('video memory', name)
 
+if os.environ.get('RV_ONLY') == 'language':                                 # the boot program's screen, before the game
+    for p in (1, 2): put(p)
+    frames(1100); vram('language')
+    report(); sys.exit(0)
 to_main_menu()
 frames(100); vram('menu')
 for screen, value, key in (('select-race', SELECT_RACE, 'CROSS'), ('mode', MODE, 'CROSS'), ('name', NAME, 'CROSS'), ('car', CAR, 'CROSS START')):
