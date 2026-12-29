@@ -59,6 +59,7 @@
 
 - [What it looks like](#what-it-looks-like)
 - [What works](#what-works)
+- [HD textures](#hd-textures)
 - [Play in four steps](#play-in-four-steps)
 - [Controls](#controls)
 - [Troubleshooting](#troubleshooting)
@@ -86,8 +87,22 @@
 | <img src="docs/readme/i-disc.svg" width="24" height="24" alt=""> | **BIOS** | None to find: the free OpenBIOS is built in |
 
 This is a **first version**. A script played it on macOS (Apple Silicon), with the player's car driven by the game's own computer driver;
-no person has played it yet, and a real controller is not tested. HD textures are planned for 0.2.0. Tell us how far you get:
+no person has played it yet, and a real controller is not tested. Tell us how far you get:
 [open an issue](https://github.com/BenGlut/ReVoltRecomp/issues) with your system and the place in the game.
+
+## HD textures
+
+The kit holds no artwork: the game makes its pictures 4 times larger **from your own disc**, on your computer.
+
+1. In the launcher, open **Mods** and turn on **HD Textures (from your disc)**.
+2. Wait for the progress bar, once: about a minute and a half on a Mac mini M6, with the download of the AI tool the first time.
+3. Press **Play**.
+
+This is DualPass HD: a first pass rounds the outlines, then an AI (Real-ESRGAN, on your graphics card) smooths the result. Without a
+suitable graphics card, or with the second pass turned off, you get the first pass alone. The renderer must be OpenGL.
+
+It covers the cars, the tracks, the menus, the letters and the counters. The car cards of the front menu and the pages of the track editor
+keep their original pictures.
 
 ## Play in four steps
 

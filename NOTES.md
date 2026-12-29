@@ -94,6 +94,21 @@ At 2 the race clock runs about 1.5 times faster than real time (5:41.88 on the s
 game advances its race by a step that does not follow faster pictures: the setting changes the race and **stays off**. Not studied: whether
 the step has a lower limit of about 1/33 s that a mod could bring to 1/50.
 
+## HD textures
+
+`tools/assets/revolt_hdpack.py` (on the shared `dualpass.py`), run by the mod `revolt.hd-textures`; engine pin above. Read in the game:
+
+- A 16-colour page is four tiles wide (64 texels on 256) and each tile is drawn with the palette of its number: 0 to 3 along the top, 4 to 7
+  below, and so on. Nothing beside the picture says so; guessing the palette from the pixels broke the letters in pass 2.
+- A `0x8000` (black) in the first entry of a page palette on the disc is `0x0000` in video memory: see-through. Left as black, the second pass
+  draws black specks around the letters.
+- The game composes one interface page itself: `INGAME2` with 64 rows of the level's `EXTRA` at row 128, those tiles keeping the level's palettes.
+- Wide screens (legal, title, `AKLM*`) are sent as two halves of 128 x 256; the second pass sees them whole.
+- Not read: `CD/LEVELS/FRON/TEXTURE.BIN` (256 x 512, 256 colours: the car cards; not found in video memory on the screens looked at) and the
+  track editor's `CD/TEDIT/TEXTURES.TPG` with `PALETTES.CLT`.
+- Track table in `GAMEE.EXE` at `0x8009dd10`, 13 records of `0x30`, lock state at `+0x24`. The track chosen in the menus is at `0x801046a0`,
+  copied to `0x80111dfc` when the race starts: the test route writes the first to open a locked track.
+
 ## Traps of the routes
 
 - The car of the computer moves once while the track loads: a green light is three moves in a row over the ground.

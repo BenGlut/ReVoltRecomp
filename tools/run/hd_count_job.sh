@@ -23,7 +23,7 @@ if [[ " $* " == *" ai "* ]]; then
   if [ ! -f work/hd-dual/Hashes.ini ] || [ tools/assets/revolt_hdpack.py -nt work/hd-dual/Hashes.ini ]; then
     rm -rf work/hd-dual; python3 tools/assets/revolt_hdpack.py "$cue" --out work/hd-dual --ai "$(dirname "$ai")" 2>&1 | tail -4
   fi
-  cat work/hd-dual/status.txt; count work/hd-dual logs/hd-count/dual || rc=1
+  cat work/hd-dual/status.txt; du -sh work/hd-study work/hd-dual; count work/hd-dual logs/hd-count/dual || rc=1
   # the interface pages (letters, counters, buttons), to look at what pass 2 made of them
   mkdir -p logs/hd-count/dual/pictures; for c in 6f435917 d277fd4f 875a782a 11626a07 85b5fc68 95c9ef34; do cp work/hd-dual/revolt-texture-replacements/$c-* logs/hd-count/dual/pictures/ 2>/dev/null; done
 fi
