@@ -2,6 +2,7 @@
 # player.sh <kit.zip> <new folder> <setup|play> [route mode]: what a new player does with the kit, in a hidden window and silent.
 #   setup  unzip the kit into an empty folder, open the program, click Check tools, then Generate & rebuild (SETUP_CLICKS="x,y x,y" to override;
 #          "none" = only a picture of the window) and wait until the built game opens by itself
+#   update the same over a folder set up with an older kit (rule C83): the zip is unzipped over it, then the clicks
 #   play   open the program the setup built, press PLAY in its launcher, then run tools/run/route_<mode>.py. PSX_HIDDEN_WINDOW=1 hides the
 #          window and leaves the launcher in place: --hidden-window would skip it, and LNG_SCRIPT is then ignored without a word (rule C57).
 #          GAME_AUDIO=coreaudio: the computer's real sound device, the game's volume set to 0 (rule C46).
@@ -13,9 +14,9 @@ export SDL_AUDIO_DRIVER="${GAME_AUDIO:-dummy}" SDL_AUDIODRIVER="${GAME_AUDIO:-du
 R=""; trap '[ -n "$R" ] && kill $R 2>/dev/null' EXIT
 listening() { lsof -nP -iTCP:4471 -sTCP:LISTEN >/dev/null 2>&1; }
 case "$3" in
-setup)
-  Z="$(cd "$(dirname "$Z")" && pwd)/$(basename "$Z")"; [ -e "$K" ] && { echo "$K exists"; exit 2; }
-  mkdir -p "$K" && unzip -q "$Z" -d "$K" || exit 1; K="$(cd "$K" && pwd)"; echo "zip $(shasum -a 256 "$Z" | cut -c1-16)"; cd "$K" || exit 1
+setup|update)
+  Z="$(cd "$(dirname "$Z")" && pwd)/$(basename "$Z")"; [ "$3" = setup ] && [ -e "$K" ] && { echo "$K exists"; exit 2; }
+  mkdir -p "$K" && unzip -oq "$Z" -d "$K" || exit 1; K="$(cd "$K" && pwd)"; echo "zip $(shasum -a 256 "$Z" | cut -c1-16)"; cd "$K" || exit 1
   echo "VERSION $(cat VERSION)"; T=$(date +%s)
   if [ -z "$SETUP_CLICKS" ]; then                # where to click depends on the window's size, which depends on the machine's screen
     LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/probe.png;quit" zsh -lc 'exec ./$0 --disc "$1"' "$EXE" "$CUE" > "$L/probe.log" 2>&1
@@ -54,7 +55,7 @@ if not re.search(r'(?m)^\[audio\]', s): s += '\n[audio]\n'
 body = re.search(r'(?ms)^\[audio\]\n(.*?)(?=^\[|\Z)', s); kept = ''.join(l for l in body[1].splitlines(True) if not l.startswith('volume'))
 open(p, 'w').write(s[:body.start(1)] + 'volume = 0\n' + kept + s[body.end(1):])
 P
-  ( cd "$K/build-release" && PSX_HIDDEN_WINDOW=1 PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="wait:60;shot:$L/launcher.png;play" \
+  ( cd "$K/build-release" && PSX_HIDDEN_WINDOW=1 PSX_DEBUG_SERVER=1 PSX_X_INPUT_INJECT_FULL=1 LNG_TEST_HIDDEN=1 LNG_SCRIPT="${PLAY_SCRIPT:-wait:60;shot:$L/launcher.png;play}" \
       exec ./$EXE --debug-port 4471 --disc "$CUE" --memcard-dir "$K/saves-player" ) > "$L/play.log" 2>&1 & R=$!
   for _ in $(seq 1200); do listening && break; kill -0 $R 2>/dev/null || break; sleep 0.5; done
   grep -q "Play requested through the normal button action" "$L/play.log" || { echo "FAILED: the game was not started by PLAY in the launcher"; grep "\[dbg\]" "$L/play.log" | tail -3; exit 1; }
