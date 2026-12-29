@@ -1,0 +1,132 @@
+{
+ "version": "0.2.0",
+ "where": "measure build, macOS (Mac mini M6), OpenGL 4x, both passes; the 13 tracks with pack version 6 (later versions changed pixels and added the language page, not which track textures match)",
+ "scenes": {
+  "start (language menu) en": [
+   400,
+   600
+  ],
+  "start (language menu) fr": [
+   400,
+   600
+  ],
+  "start (language menu) de": [
+   400,
+   600
+  ],
+  "start (language menu) it": [
+   400,
+   600
+  ],
+  "start (language menu) es": [
+   400,
+   600
+  ],
+  "menus en": [
+   100760,
+   101090
+  ],
+  "menus fr": [
+   99360,
+   99684
+  ],
+  "menus de": [
+   102520,
+   102850
+  ],
+  "menus it": [
+   100116,
+   100440
+  ],
+  "menus es": [
+   101844,
+   102168
+  ],
+  "car selection": [
+   65956,
+   66592
+  ],
+  "track selection": [
+   83552,
+   83552
+  ],
+  "race start": [
+   67000,
+   67000
+  ],
+  "race": [
+   69992,
+   69992
+  ],
+  "race Toys in the Hood 1": [
+   121389,
+   121389
+  ],
+  "race Supermarket 2": [
+   170901,
+   170901
+  ],
+  "race Museum 2": [
+   178266,
+   178266
+  ],
+  "race Botanical Gardens": [
+   166436,
+   166436
+  ],
+  "race Toy World 1": [
+   159439,
+   159439
+  ],
+  "race Ghost Town 1": [
+   119423,
+   119423
+  ],
+  "race Toy World 2": [
+   184263,
+   184263
+  ],
+  "race Toys in the Hood 2": [
+   111876,
+   111876
+  ],
+  "race Toytanic 1": [
+   163665,
+   163665
+  ],
+  "race Museum 1": [
+   155311,
+   155311
+  ],
+  "race Supermarket 1": [
+   119426,
+   119426
+  ],
+  "race Ghost Town 2": [
+   136012,
+   136012
+  ],
+  "race Toytanic 2": [
+   128638,
+   128638
+  ]
+ },
+ "counter": "applied_draws",
+ "files": {
+  "looked_at": 882,
+  "with_pictures": 131,
+  "read_by_the_tool": 129
+ },
+ "left_out": [
+  "start screen, one draw of three: the folds drawn over the flag are made by the game as it runs, not a picture of the disc",
+  "menus and car selection, under 1 %: the car cards of CD/LEVELS/FRON/TEXTURE.BIN (not found in video memory as they are on the disc)",
+  "the track editor pages CD/TEDIT/TEXTURES.TPG with PALETTES.CLT (the editor is not tested)",
+  "the legal, logo and Loading screens of LOADER.EXE (not counted in \"original\")"
+ ],
+ "passes": {
+  "both": 196,
+  "first_only": 0,
+  "original": 10,
+  "why": ""
+ }
+}
