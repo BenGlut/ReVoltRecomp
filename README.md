@@ -160,6 +160,8 @@ sudo apt install build-essential cmake ninja-build pkg-config python3 zlib1g-dev
 
 The first screen of the game is a flag: **Left** and **Right** choose the language, **Start** confirms.
 
+**Updating:** unzip the new kit over the same folder, open `Re_Volt` and click **Generate & rebuild**.
+
 Your saves are the memory card files in the folder you unzipped: in **`saves`**, or in **`build-release/saves`** if you changed
 settings in the setup window. Keep a copy of them before you change version.
 
