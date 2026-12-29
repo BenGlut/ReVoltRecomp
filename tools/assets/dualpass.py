@@ -403,8 +403,9 @@ class Art:
     follow = 1: the AI's picture too is drawn back to the entries of the palette, so that the sheet's index picture follows every palette (a fade, a
     flash): put may stay empty. follow = 16: the same, for a drawing that takes several palettes of 16, one for each part (the skin of a car):
     px = part * 16 + entry, pal = these palettes one after the other; no dot takes the entry of another part. Not with blend(). Give a palette whose colours differ well: entries that look the same are told apart by the texels around.
-    For a sheet only. kinds: see back(). redraw: the same for one picture a texture, see texture()"""
+    For a sheet only. grain (set it on the art): see regrain(). kinds: see back(). redraw: the same for one picture a texture, see texture()"""
     redraw = thin = False; kinds = None
+    grain = 0          # gain: pass 2 washes the grain of a ground out, put it back after it, see regrain()
     def __init__(self, w, h, px, pal, around=None, m=0, small=False, flat=True, line=None, more=None, follow=0):
         self.w, self.h, self.px, self.pal, self.around, self.m, self.small, self.flat, self.line, self.more, self.follow = w, h, px, pal, around, m, small, flat, line, more, follow
 
@@ -535,11 +536,27 @@ def before(a):
     e = edge(a); W, H = a.w + 2 * e, a.h + 2 * e; big = scale2x(fill(wide(a), W, H), W, H, nearness(lambda v: v)); tab = {v: c16(v)[:3] for v in set(big)}
     return [b''.join([tab[v] for v in big[y * W * 2:(y + 1) * W * 2]]) for y in range(H * 2)]
 
+def regrain(b, stride, at, full, a, near=24):
+    """pass 2 washes the grain of a ground out: put it back. The grain of a texel is what its colour differs by from the texels around
+    that are like it (light within near levels, so an edge, a stain or a stripe is not taken for grain and stays as the AI drew it).
+    b: the drawing x4 in three planes, full: the padded texels as RGB"""
+    e = edge(a); W = a.w + 2 * e; luma = [(3 * p[0] + 6 * p[1] + p[2]) // 10 for p in full]
+    for y in range(a.h):
+        for x in range(a.w):
+            c = (y + e) * W + x + e; l = luma[c]
+            like = [j for r in range(c - 2 * W, c + 3 * W, W) for j in range(r - 2, r + 3) if -near <= luma[j] - l <= near]
+            for k in range(3):
+                d = round(a.grain * (full[c][k] - sum([full[j][k] for j in like]) / len(like)))
+                if not d: continue
+                t = SHIFT[min(max(d, -64), 64) + 64]; m = b[k]
+                for i in range(at + y * 4 * stride + x * 4, at + (y * 4 + 4) * stride + x * 4, stride): m[i:i + 4] = m[i:i + 4].translate(t)
+
 def after(job):
     """the AI's picture of one drawing, padded, RGB x4 -> RGBA rows, with its average colours and a sharp transparency"""
     a, rgb = job; e = edge(a); W, H = a.w + 2 * e, a.h + 2 * e; b = [bytearray(rgb[k::3]) for k in range(3)]; col = wide(a); look = [c16(v) for v in fill(list(col), W, H)]
-    look = [v for r in inside(look, W, a, 1) for v in r]; o = e * 4
+    full, look = look, [v for r in inside(look, W, a, 1) for v in r]; o = e * 4
     if a.flat: keep_colour(b, W * 4, o * W * 4 + o, a.w * 4, a.h * 4, means([bytes([v[k] for v in look]) for k in range(3)], a.w, 0, a.w, a.h, 16))
+    if a.grain: regrain(b, W * 4, o * W * 4 + o, full, a)
     if a.line: draw = a.line(a)
     else: draw = outline(col, W, H); draw = draw and inside(draw, W * 4, a, 4)
     rows = []

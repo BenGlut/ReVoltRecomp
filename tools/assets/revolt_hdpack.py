@@ -21,7 +21,10 @@ import os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dualpass as d
 from psxfile import Disc
-VERSION = 10      # raise it when the pictures change: the launcher then makes the pack again
+VERSION = 11      # raise it when the pictures change: the launcher then makes the pack again
+
+
+GRAIN = 1.0       # how much of the ground's own grain comes back after pass 2
 
 
 def track1(source):
@@ -80,14 +83,15 @@ def read(source, only, say):
     if not names:
         raise ValueError('this disc has no Re-Volt picture')
     arts, known, sheets = [], {}, {}
-    def drawing(w, h, px, colours, index=False):
-        """its number: two places that hold the same texels in the same colours share one drawing. index: 16-colour tiles, one picture for any
+    def drawing(w, h, px, colours, index=False, ground=False):
+        """ground: a page of a track's scenery, whose grain pass 2 would wash out (dualpass.regrain). Its number: two places that hold the same texels in the same colours share one drawing. index: 16-colour tiles, one picture for any
         palette. A black 0x8000 in the first entry of a palette is the see-through colour: the game puts 0 there (read in video memory)"""
         if index: colours = tuple(0 if i % 16 == 0 and c == 0x8000 else c for i, c in enumerate(colours))
         key = w, h, px, colours
         if key not in known:
             known[key] = len(arts)
             arts.append(d.Art(w, h, tiled(px, w, h), colours, follow=16) if index else d.Art(w, h, px, colours))
+        if ground: arts[known[key]].grain = GRAIN
         return known[key]
     def four_bits(sent): return bytes((byte >> shift) & 15 for byte in sent for shift in (0, 4))
     for name in names:
@@ -117,7 +121,8 @@ def read(source, only, say):
         else:
             continue
         for colours in (as_sent(name, colours) if mode == 1 else (colours,)):
-            place = {(0, 0, w, h): drawing(w, h, px, colours, mode == 0)}
+            ground = mode == 0 and '/LEVELS/' in name and '/FRON/' not in name
+            place = {(0, 0, w, h): drawing(w, h, px, colours, mode == 0, ground)}
             sheet = sheets.setdefault(zlib.crc32(data), dict(w=words, h=h, data=data, put={}))
             if mode == 1:
                 sheet['put'][1, colours] = place

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """grain.py <out folder> <disc.cue> [x y side]: one piece of the first track's ground at each step of the HD tool, side by side.
-grain.png: the disc | pass 1 | what the AI draws | after keep_colour | the pack's picture (back to palette entries); the same, lit twice as bright,
+grain.png: the disc | pass 1 | what the AI draws | after keep_colour | the pack's picture without the repair (back to palette entries) | grain given back | the pack's picture with it; the same, lit twice as bright,
 below, since the game draws its roads that bright. grain.txt: the grain of each step (the spread of the light around its local mean).
 Needs a graphics card. A measure of pictures: nothing runs in the game."""
 import multiprocessing, os, struct, sys, tempfile
@@ -32,10 +32,14 @@ def main():
     cut = b''.join(big[(row * W) * c:(row * W + w * 2) * c] for row in range(h * 2))
     rgb = bytes(v for i in range(0, len(cut), c) for v in cut[i:i + 3])
     raw = [b''.join(rgb[((row + e * 4) * w * 2 + e * 4 + col) * 3:((row + e * 4) * w * 2 + e * 4 + col) * 3 + 3] + b'\xff' for col in range(a.w * 4)) for row in range(a.h * 4)]
+    wanted = a.grain or r.GRAIN; a.grain = 0
     second = d.after((a, rgb))
     last = d.Kept(a, d.back(a, second)).rows(a.pal)
+    a.grain = wanted
+    again = d.after((a, rgb))
+    repaired = d.Kept(a, d.back(a, again)).rows(a.pal)
 
-    steps = (('disc', nearest), ('pass 1', first), ('AI', raw), ('AI + colours', second), ('pack', last))
+    steps = (('disc', nearest), ('pass 1', first), ('AI', raw), ('AI + colours', second), ('pack', last), ('+ grain', again), ('+ grain, pack', repaired))
     crop = {n: [rows[row][x * 16:(x + side) * 16] for row in range(y * 4, (y + side) * 4)] for n, rows in steps}
     n = side * 4; gap = 8
     W2, H2 = len(steps) * (n + gap), 2 * (n + gap); sheet = bytearray(b'\xff\x00\xff\xff' * (W2 * H2))

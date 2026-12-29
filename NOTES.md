@@ -96,13 +96,20 @@ the step has a lower limit of about 1/33 s that a mod could bring to 1/50.
 
 ## Dithering
 
-The console's dithering is kept in 0.2.0; compared for 0.3.0 with HD textures at 4x (car screen, Toys in the Hood 1, Ghost Town 1): "on"
-lays a large dot pattern over every gradient and texture, "fine" a small one, "off" shows none and no colour bands were seen. The launcher's
-settings already change it.
+Off from 0.3.0 (kept on in 0.2.0). Compared with HD textures at 4x (car screen, Toys in the Hood 1, Ghost Town 1): "on" lays a large dot
+pattern over every gradient and texture, "fine" a small one, "off" shows none and no colour bands were seen. The launcher's settings change it.
 
 ## HD textures
 
-`tools/assets/revolt_hdpack.py` (on the shared `dualpass.py`), run by the mod `revolt.hd-textures`; engine pin above. Read in the game:
+`tools/assets/revolt_hdpack.py` (on the shared `dualpass.py`), run by the mod `revolt.hd-textures`; engine pin above.
+
+**Pass 2 washes a fine grain out; give it back after it** (`Art.grain`, `dualpass.regrain`; on for the 16-colour pages of the tracks).
+`tools/run/grain.py`, road of the first track, grain between texels: disc 3.34, pass 1 3.34, pass 2 1.92, back to the palette 1.93; with the
+grain given back 3.93, then 3.58 after the palette. Pass 1 and the palette step are not at fault. The grain of a texel is what it differs by
+from the texels around that are like it (light within 24 levels), so an edge or a stain stays as pass 2 drew it. A coarse ground (grass,
+stones: 23.8 on the disc) keeps its picture: 20.7 before, 23.6 after. The same holds for any game on `dualpass.py` with flat grounds.
+
+Read in the game:
 
 - A 16-colour page is four tiles wide (64 texels on 256) and each tile is drawn with the palette of its number: 0 to 3 along the top, 4 to 7
   below, and so on. Nothing beside the picture says so; guessing the palette from the pixels broke the letters in pass 2.
